@@ -1,0 +1,147 @@
+.__vdi-prop-card {
+  position: fixed;
+  /* 面板常驻：卡片脱离透明遮罩单独定位，避免全屏层改变页面光栅化。 */
+  z-index: 9999;
+  top: 36px;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--vdi-surface);
+  border: 0;
+  border-left: 1px solid var(--vdi-line);
+  overflow: hidden;
+  /* 遮罩穿透后由卡片自身接收指针事件。 */
+  pointer-events: auto;
+}
+
+.__vdi-prop-title {
+  white-space: nowrap;
+}
+
+.__vdi-prop-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--vdi-space-sm);
+  align-items: baseline;
+}
+
+.__vdi-prop-subtitle-tag {
+  padding: 0 6px;
+  font: var(--vdi-font-size)/20px var(--vdi-mono);
+  white-space: normal;
+  color: var(--vdi-on-dark);
+  background: var(--vdi-solid-active);
+}
+
+.__vdi-loading-hint {
+  color: var(--vdi-on-dark);
+}
+.__vdi-prop-body {
+  flex: 1 1 auto;
+  padding: var(--vdi-space-md) var(--vdi-pad);
+}
+
+/* 属性名 / 等号 / 输入器 / 值 / 操作 */
+.__vdi-prop-row,
+.__vdi-prop-add-row {
+  display: grid;
+  grid-template-columns: 30% 8px var(--vdi-control-sm) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--vdi-space-sm);
+}
+
+.__vdi-prop-row + .__vdi-prop-row {
+  margin-top: 0;
+  padding-top: var(--vdi-space-sm);
+}
+.__vdi-prop-eq {
+  text-align: center;
+  font: 13px/var(--vdi-control-size) var(--vdi-mono);
+  color: var(--vdi-weak);
+}
+
+/* 移除钮与行内输入框同款描边，悬停反白填充。 */
+.__vdi-prop-remove {
+  display: grid;
+  place-items: center;
+  width: var(--vdi-control-sm);
+  height: var(--vdi-control-sm);
+  color: var(--vdi-muted);
+  border: 1px solid var(--vdi-line-strong);
+  background: var(--vdi-surface);
+}
+
+.__vdi-prop-remove:hover {
+  background: var(--vdi-solid);
+  border-color: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+}
+.__vdi-prop-remove:active {
+  background: var(--vdi-solid-pressed);
+  border-color: var(--vdi-solid-pressed);
+}
+
+.__vdi-prop-add-row {
+  margin-top: var(--vdi-space-sm);
+  padding-top: var(--vdi-space-sm);
+  border-top: 1px dashed var(--vdi-line-strong);
+}
+
+.__vdi-add-btn {
+  padding-inline: var(--vdi-space-sm);
+}
+.__vdi-prop-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--vdi-space-sm);
+}
+.__vdi-prop-hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.__vdi-attr-btn {
+  margin-left: auto;
+}
+
+.__vdi-attr-btn:disabled,
+.__vdi-save-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .__vdi-prop-row,
+  .__vdi-prop-add-row {
+    grid-template-columns:
+      clamp(34%, 9em, 40%) var(--vdi-control-sm) minmax(0, 1fr)
+      auto;
+    gap: var(--vdi-space-xs);
+  }
+  .__vdi-prop-eq {
+    display: none;
+  }
+  .__vdi-prop-remove {
+    width: 24px;
+  }
+  .__vdi-add-btn {
+    padding-inline: 6px;
+  }
+  .__vdi-add-btn .__vdi-icon {
+    display: none;
+  }
+  .__vdi-prop-footer > button {
+    padding-inline: var(--vdi-space-sm);
+  }
+}
+
+@media (max-width: 360px) {
+  .__vdi-prop-header .__vdi-prop-subtitle {
+    font-size: 11px;
+    line-height: 16px;
+  }
+}

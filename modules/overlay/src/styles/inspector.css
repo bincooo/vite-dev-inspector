@@ -1,0 +1,361 @@
+/* 悬停框 / 选中框 / 标签 */
+.__vdi-hover-overlay {
+  position: fixed;
+  pointer-events: auto;
+  z-index: 9996;
+  border: 1px dashed #475569;
+  background: rgba(71, 85, 105, 0.06);
+  transition: all 0.12s ease-out;
+  display: none;
+}
+
+.__vdi-select-overlay {
+  position: fixed;
+  pointer-events: auto;
+  z-index: 9995;
+  border: 1px solid #3a78fc;
+  background: rgba(59, 130, 246, 0.1);
+  display: none;
+}
+
+.__vdi-tag-tip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  background: #3a78fc;
+  color: #e2e8f0;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+  display: none;
+}
+
+/* 使用原生按钮保留键盘操作，外观仍与原来的元素标记一致。 */
+.__vdi-action-btn,
+.__vdi-insert-btn {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+
+/* 插件底座：left/right/center 常驻图层（空态零尺寸，内容 pointer-events 自管）。 */
+.__vdi-plugin-layer {
+  position: fixed;
+  top: 60px;
+  bottom: 0;
+  z-index: 9991;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  pointer-events: none;
+}
+
+.__vdi-plugin-layer > * {
+  pointer-events: auto;
+}
+
+.__vdi-plugin-left {
+  left: 0;
+  align-items: flex-start;
+}
+
+.__vdi-plugin-right {
+  right: 0;
+  align-items: flex-end;
+}
+
+.__vdi-plugin-center {
+  /* 跟随画布（审查区）让位几何：badge 等 Widget 落在画布左下/右下，而非被面板盖住的视口角。 */
+  left: var(--vdi-canvas-left, 0px);
+  right: var(--vdi-canvas-right, 0px);
+  padding: 0;
+}
+
+.__vdi-plugin-dock {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--vdi-line);
+  border-radius: 6px;
+  background: var(--vdi-surface);
+  color: var(--vdi-text, var(--vdi-solid-pressed));
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.__vdi-plugin-dock:hover {
+  border-color: var(--vdi-accent, #1677ff);
+  color: var(--vdi-accent, #1677ff);
+}
+
+.__vdi-plugin-panel {
+  position: fixed;
+  top: 76px;
+  z-index: 9992;
+  display: none;
+  flex-direction: column;
+  max-width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--vdi-line);
+  border-radius: 8px;
+  background: var(--vdi-surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.__vdi-plugin-panel--leftArea,
+.__vdi-plugin-panel--topArea {
+  left: 16px;
+}
+
+.__vdi-plugin-panel--rightArea {
+  right: 16px;
+}
+
+.__vdi-plugin-panel--centerArea {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 选中框右下角的复制/删除小按钮 */
+.__vdi-action-btn {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  color: var(--vdi-on-dark);
+}
+
+.__vdi-delete-btn {
+  background: #ef4444;
+  box-shadow: 0 1px 4px rgba(239, 68, 68, 0.35);
+}
+
+.__vdi-copy-btn,
+.__vdi-parent-btn,
+.__vdi-tool-btn {
+  background: var(--vdi-tool-base, #3b82f6);
+  box-shadow: 0 1px 4px rgba(59, 130, 246, 0.35);
+}
+
+.__vdi-tool-btn svg {
+  font-size: 14px;
+}
+
+/* 选中框上下边中点的 + 同级插入按钮 */
+.__vdi-insert-btn {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: auto;
+  width: 14px;
+  height: 14px;
+  padding-bottom: 1px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background-color: #3a78fc;
+  color: var(--vdi-on-dark);
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+
+.__vdi-delete-btn:hover {
+  background: #dc2626;
+}
+
+.__vdi-copy-btn:hover,
+.__vdi-parent-btn:hover,
+.__vdi-tool-btn:hover {
+  background: var(--vdi-tool-hover, #2563eb);
+}
+
+.__vdi-drop-indicator {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  display: none;
+  background: #3b82f6;
+}
+
+.__vdi-drop-indicator--inside {
+  background: transparent;
+  border: 1px dashed #f59e0b;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+}
+
+/* Ctrl 按住、且当前已选中元素：变 move 光标，提示可拖动。
+   选中元素由 selection.ts 通过 setSelectedElement
+   自动挂/卸 __vdi-draggable，避免未选中节点也被误标。
+   例外：wrapComponents 被包了一层 `display:contents` 的 span，
+   span 本身没有可视盒，把光标下传给它里面的子组件节点，
+   这样 a-date-picker / a-input-password 等也能展示 move 提示。 */
+body.__vdi-ctrl .__vdi-draggable,
+body.__vdi-ctrl .__vdi-draggable[data-inspector-wrap] * {
+  cursor: move;
+}
+
+/* drag mode 中：所有元素强制 grabbing（覆盖 move 提示，给用户实操反馈） */
+body.__vdi-dragging,
+body.__vdi-dragging * {
+  cursor: grabbing !important;
+}
+
+.__vdi-tool-btn:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 1px;
+}
+
+/* 标签做成芯片，与属性对话框的标签同一规格；比标题条亮一档才看得见。 */
+.__vdi-menu-title-tag {
+  display: inline-block;
+  padding: 0 6px;
+  background: var(--vdi-solid-active);
+}
+
+.__vdi-menu-title-tag::before {
+  content: '<';
+  color: var(--vdi-faint);
+}
+.__vdi-menu-title-tag::after {
+  content: '>';
+  color: var(--vdi-faint);
+}
+
+/* 审查区 iframe：两侧面板让位，页面在其中自滚动，滚动条留在审查区自身
+   右缘（不再压在属性面板右侧）；z 低于顶栏与双栏，高于宿主内容。
+   顶栏 36 + 路径条 24：顶边与高度按 60px 让位。 */
+.__vdi-review-frame {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 60px);
+  z-index: 9990;
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid red;
+  background: var(--vdi-surface);
+  /* 画布模式切换：逻辑分辨率渲染 + 等比缩放，从左上原点平滑过渡。 */
+  transform-origin: top left;
+  transition:
+    transform 0.18s ease-out,
+    left 0.18s ease-out,
+    top 0.18s ease-out;
+}
+
+/* 右键菜单：标签与操作分开，删除独立一行。 */
+.__vdi-context-menu {
+  position: fixed;
+  z-index: 10000;
+  display: none;
+  width: min(240px, 100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  background: var(--vdi-surface);
+  border: 1px solid var(--vdi-ink);
+  outline: 1px solid var(--vdi-on-dark);
+}
+
+.__vdi-menu-title {
+  padding: var(--vdi-space-sm) 12px;
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  overflow-wrap: anywhere;
+  font: 600 14px/20px var(--vdi-mono);
+}
+
+.__vdi-menu-item {
+  display: flex;
+  gap: var(--vdi-space-sm);
+  align-items: center;
+  padding: 0 12px;
+  width: 100%;
+  height: var(--vdi-control-size);
+  text-align: left;
+}
+/* 图标为辅、文案为主：常态弱化一档，悬停/按下随文字反白。 */
+.__vdi-menu-item .__vdi-icon {
+  color: var(--vdi-muted);
+}
+.__vdi-menu-item:is(:hover, :active) .__vdi-icon {
+  color: var(--vdi-on-dark);
+}
+
+/* 面板开关项右侧打勾位：常驻占位，勾选只切可见性。 */
+.__vdi-menu-check {
+  margin-left: auto;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+}
+.__vdi-menu-check--on {
+  visibility: visible;
+}
+.__vdi-menu-check .__vdi-icon {
+  width: 14px;
+  height: 14px;
+  /* 跟随行文字色：常态墨色、悬停反白。 */
+  color: inherit;
+}
+
+/* 分组线：复制与删除各自起一组，组内动作连续排布。 */
+.__vdi-menu-item--sep,
+.__vdi-menu-item--danger {
+  margin-top: var(--vdi-space-xs);
+  border-top: 1px solid var(--vdi-line);
+}
+
+.__vdi-menu-item--danger {
+  height: calc(var(--vdi-control-size) + 4px);
+  font-weight: 600;
+}
+
+.__vdi-menu-item:hover {
+  background: var(--vdi-soft);
+}
+.__vdi-menu-item--danger:hover,
+.__vdi-menu-item:active {
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+}
+
+/* 图标弱化一档，悬停与按下时随文字一起提亮。 */
+.__vdi-menu-item .__vdi-icon {
+  color: var(--vdi-muted);
+}
+.__vdi-menu-item--danger .__vdi-icon {
+  color: var(--vdi-ink);
+}
+.__vdi-menu-item:hover .__vdi-icon {
+  color: var(--vdi-ink);
+}
+.__vdi-menu-item--danger:hover .__vdi-icon,
+.__vdi-menu-item:active .__vdi-icon {
+  color: var(--vdi-on-dark);
+}

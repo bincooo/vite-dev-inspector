@@ -1,0 +1,80 @@
+/* 属性列表在居中的编辑面板上方。 */
+.__vdi-attr-drawer {
+  width: 360px;
+  z-index: 10001;
+}
+.__vdi-attr-drawer-list {
+  flex: 1;
+  padding-bottom: var(--vdi-pad);
+}
+
+.__vdi-attr-drawer-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--vdi-space-xs) var(--vdi-pad);
+  background: var(--vdi-soft);
+  color: var(--vdi-muted);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.__vdi-attr-drawer-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--vdi-space-sm);
+  padding: var(--vdi-space-sm) var(--vdi-pad);
+  text-align: left;
+  border-bottom: 1px solid var(--vdi-line);
+}
+
+.__vdi-attr-drawer-item:enabled:hover {
+  background: var(--vdi-soft);
+}
+.__vdi-attr-drawer-item-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.__vdi-attr-drawer-item-name {
+  font: 600 var(--vdi-font-size)/1.5 var(--vdi-mono);
+  overflow-wrap: anywhere;
+}
+.__vdi-attr-drawer-item-label {
+  color: var(--vdi-muted);
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.__vdi-attr-drawer-item-value {
+  padding: 2px 6px;
+  background: var(--vdi-soft);
+  color: var(--vdi-ink-soft);
+  font: 11px/16px var(--vdi-mono);
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.__vdi-attr-drawer-item-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--vdi-muted);
+}
+.__vdi-attr-drawer-item:enabled:hover .__vdi-attr-drawer-item-check {
+  color: var(--vdi-on-dark);
+  background: var(--vdi-solid);
+}
+.__vdi-attr-drawer-item:disabled {
+  background: var(--vdi-soft);
+  color: var(--vdi-weak);
+  cursor: default;
+}
+.__vdi-attr-drawer-item:disabled .__vdi-attr-drawer-item-check {
+  color: var(--vdi-ink);
+  border: 1px solid;
+}

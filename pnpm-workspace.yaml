@@ -1,0 +1,10 @@
+packages:
+  - 'modules/*'
+  - 'modules/platform/*'
+  - 'materials/*'
+  - 'playground/*'
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  core-js-pure: true
+  esbuild: true

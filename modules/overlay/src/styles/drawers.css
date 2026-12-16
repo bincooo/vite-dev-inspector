@@ -1,0 +1,160 @@
+/* 组件、属性、代码抽屉与属性对话框共用标题区和遮罩。 */
+/* 并列布局：面板开合时页面容器平滑让出/收回停靠宽度。 */
+body {
+  transition: padding 0.18s ease-out;
+}
+
+/* 属性面板遮罩透明且穿透：右栏面板常驻时画布保持可见可点（如图）。 */
+.__vdi-panel-mask {
+  /* 静态空容器：仅作为卡片的显示开关，不再铺满全屏（透明层会改变页面亚像素光栅化）。 */
+  background: transparent;
+  pointer-events: none;
+}
+.__vdi-backdrop,
+.__vdi-attr-backdrop,
+.__vdi-code-popout-mask {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 36%);
+}
+
+.__vdi-backdrop {
+  z-index: 9998;
+}
+.__vdi-attr-backdrop {
+  z-index: 10000;
+  background: rgb(0 0 0 / 22%);
+}
+
+.__vdi-drawer,
+.__vdi-code-drawer,
+.__vdi-attr-drawer {
+  position: fixed;
+  top: 36px;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 36px);
+  height: calc(100dvh - 36px);
+  max-width: 94vw;
+  background: var(--vdi-surface);
+  border-left: 1px solid var(--vdi-line);
+  transform: translateX(100%);
+  transition: transform 0.18s ease-out;
+}
+
+.__vdi-prop-header,
+.__vdi-drawer-header,
+.__vdi-code-drawer-header,
+.__vdi-attr-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: var(--vdi-space-sm);
+  padding: var(--vdi-space-xs) var(--vdi-pad);
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  overflow-wrap: anywhere;
+}
+
+.__vdi-prop-title,
+.__vdi-drawer-title,
+.__vdi-code-drawer-title,
+.__vdi-attr-drawer-title {
+  display: flex;
+  align-items: center;
+  gap: var(--vdi-space-sm);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+:is(
+    .__vdi-prop-title,
+    .__vdi-drawer-title,
+    .__vdi-code-drawer-title,
+    .__vdi-attr-drawer-title
+  )
+  .__vdi-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.__vdi-prop-subtitle,
+.__vdi-attr-drawer-subtitle,
+.__vdi-code-drawer-subtitle,
+.__vdi-drawer-hint {
+  margin-top: var(--vdi-space-xs);
+  font: var(--vdi-font-size)/18px var(--vdi-mono);
+  color: var(--vdi-on-dark-dim);
+}
+
+.__vdi-drawer-hint {
+  font-family: inherit;
+}
+
+.__vdi-drawer-search,
+.__vdi-attr-drawer-search {
+  position: relative;
+  flex: none;
+  padding: var(--vdi-space-xs) var(--vdi-pad);
+  /* 桌面工具条：搜索行与内容区之间一条发丝分隔线。 */
+  border-bottom: 1px solid var(--vdi-line);
+}
+
+:is(.__vdi-drawer-search, .__vdi-attr-drawer-search) .__vdi-icon {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--vdi-pad) + var(--vdi-space-sm));
+  transform: translateY(-50%);
+  color: var(--vdi-muted);
+}
+
+.__vdi-drawer-search-input,
+.__vdi-attr-drawer-search-input {
+  display: block;
+  width: 100%;
+  height: var(--vdi-control-size);
+  padding: 0 var(--vdi-space-sm) 0 32px;
+  font-size: 13px;
+  border: 1px solid var(--vdi-line-strong);
+}
+
+.__vdi-attr-drawer-list,
+.__vdi-drawer-list,
+.__vdi-prop-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--vdi-scroll) var(--vdi-soft);
+  scrollbar-width: thin;
+}
+
+.__vdi-drawer-empty,
+.__vdi-attr-drawer-empty,
+.__vdi-prop-empty-hint {
+  padding: var(--vdi-space-md) 0;
+  text-align: center;
+  color: var(--vdi-muted);
+}
+
+.__vdi-drawer-footer,
+.__vdi-code-drawer-footer,
+.__vdi-prop-footer {
+  flex: none;
+  color: var(--vdi-muted);
+  border-top: 1px solid var(--vdi-line);
+  background: var(--vdi-soft);
+  padding: var(--vdi-space-sm) var(--vdi-pad);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .__vdi-drawer,
+  .__vdi-code-drawer,
+  .__vdi-attr-drawer {
+    max-width: 100vw;
+  }
+}

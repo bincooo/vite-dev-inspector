@@ -1,0 +1,12 @@
+/* 由 Vite ?inline 合并为一个样式串。所有宿主页面样式使用 __vdi- 前缀。 */
+@import './styles/theme.css';
+@import './styles/inspector.css';
+@import './styles/toolbar.css';
+@import './styles/setters.css';
+@import './styles/properties.css';
+@import './styles/drawers.css';
+@import './styles/components.css';
+@import './styles/code.css';
+@import './styles/child-panel.css';
+@import './styles/attributes.css';
+@import './styles/feedback.css';

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="320" viewBox="0 0 360 320" fill="none">
+  <defs>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="1" fill="#66b9ae" opacity=".42"/>
+    </pattern>
+    <radialGradient id="fade"><stop offset=".64" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="dotField"><ellipse cx="175" cy="160" rx="183" ry="163" fill="url(#fade)"/></mask>
+    <linearGradient id="base" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#58daca"/><stop offset="1" stop-color="#69a8f6"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#42d1a1"/><stop offset="1" stop-color="#65e6da"/>
+    </linearGradient>
+    <linearGradient id="vue" x1="0" y1="1" x2=".8" y2="0">
+      <stop stop-color="#09b684"/><stop offset="1" stop-color="#4ed7a5"/>
+    </linearGradient>
+    <filter id="lift" x="-30%" y="-30%" width="180%" height="200%">
+      <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#166f84" flood-opacity=".19"/>
+    </filter>
+    <rect id="tile" width="130" height="130" rx="10" transform="matrix(1 .5 -1 .5 172 37)"/>
+    <circle id="node" r="4.5" fill="#fff" stroke="#138b72" stroke-width="2"/>
+  </defs>
+  <path fill="url(#dots)" mask="url(#dotField)" d="M0 0h360v320H0z"/>
+  <path d="M9 194 327 35M8 72 342 239M12 237 330 78M24 164 309 307M172 10V306" stroke="#7ebebd" stroke-dasharray="3 6" opacity=".56"/>
+  <path d="M44 51h10m-5-5v10M287 259h12m-6-6v12M32 244h10m-5-5v10M287 48h9m-4.5-4.5v9" stroke="#3eaeab" stroke-linecap="round" stroke-width="1.8"/>
+  <g transform="translate(0 105)" filter="url(#lift)">
+    <use href="#tile" y="9" fill="#478fdd"/>
+    <use href="#tile" fill="url(#base)" stroke="#e5f8ff" stroke-width="1.8"/>
+    <path d="m86 124 130-65M129 146 259 81M86 80l130 65m-87-86 130 65" stroke="#c1fffa"/>
+  </g>
+  <g transform="translate(0 52)" filter="url(#lift)">
+    <use href="#tile" y="9" fill="#16af9a"/>
+    <use href="#tile" fill="url(#mid)" stroke="#ecfffb" stroke-width="2"/>
+    <path d="m86 124 130-65M129 146 259 81M86 80l130 65m-87-86 130 65" stroke="#b8f9e6"/>
+  </g>
+  <path d="M48 102v105M296 102v105M172 165v104" stroke="#338c9a" stroke-dasharray="4 5"/>
+  <g filter="url(#lift)">
+    <use href="#tile" y="8" fill="#b8e7de"/>
+    <use href="#tile" fill="#fff" stroke="#52bca9" stroke-width="1.6"/>
+    <g transform="matrix(1 .5 -1 .5 172 46)">
+      <rect width="112" height="19" rx="4" fill="#dbeeea"/>
+      <rect y="24" width="68" height="88" rx="5" fill="url(#vue)"/>
+      <rect x="73" y="24" width="39" height="42" rx="5" fill="#70afff"/>
+      <rect x="73" y="71" width="39" height="41" rx="5" fill="#ab93f6"/>
+      <g fill="#61bda5"><circle cx="9" cy="9.5" r="3"/><circle cx="18" cy="9.5" r="3"/><circle cx="27" cy="9.5" r="3"/></g>
+      <path d="M22 54 10 68l12 14m24-28 12 14-12 14M38 49l-8 38" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <use href="#node" x="172" y="40"/><use href="#node" x="296" y="102"/><use href="#node" x="172" y="164"/><use href="#node" x="48" y="102"/>
+  <path d="m244 117 57 30-26 6 15 26-12 7-15-26-16 20Z" fill="#19365a" stroke="#fff" stroke-width="4" stroke-linejoin="round" filter="url(#lift)"/>
+</svg>

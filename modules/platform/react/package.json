@@ -1,0 +1,39 @@
+{
+  "name": "@vite-dev-inspector/react",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup --config ../../../tsup.publish.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@vite-dev-inspector/shared": "workspace:*",
+    "@vue/compiler-core": "^3.5.38",
+    "@vue/compiler-sfc": "^3.5.38",
+    "@vue/shared": "^3.5.38",
+    "magic-string": "^0.30.17"
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0",
+    "vite": "^7.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.17",
+    "@vite-dev-inspector/client": "workspace:*",
+    "@vite-dev-inspector/overlay": "workspace:*",
+    "tsup": "^8.5.1",
+    "typescript": "5.9.3"
+  }
+}

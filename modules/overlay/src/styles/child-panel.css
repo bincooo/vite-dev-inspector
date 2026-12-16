@@ -1,0 +1,71 @@
+/* 默认蒙版：盖住审查区、组件面板、属性面板等全部 UI，阻断其他位置的点击。 */
+.__vdi-child-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: rgb(0 0 0 / 36%);
+}
+
+/* 子节点编辑抽屉：停靠审查区底部，左右贴齐画布让位几何（与插件图层一致）。 */
+.__vdi-child-drawer {
+  position: fixed;
+  left: var(--vdi-canvas-left, 0px);
+  right: var(--vdi-canvas-right, 0px);
+  bottom: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  background: var(--vdi-surface);
+  border-top: 1px solid var(--vdi-line);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 12%);
+  transform: translateY(100%);
+  transition: transform 0.18s ease-out;
+}
+
+.__vdi-child-drawer > .__vdi-code-block {
+  flex: 1 1 auto;
+  gap: 0;
+  padding: 0;
+}
+
+/* 顶部暗色标题栏：与其余面板的深色页头一致。 */
+.__vdi-child-drawer .__vdi-code-block-header {
+  flex: none;
+  padding: var(--vdi-space-sm) var(--vdi-pad);
+  border-bottom: 1px solid var(--vdi-line);
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+}
+
+.__vdi-child-drawer .__vdi-code-block-title {
+  color: var(--vdi-on-dark);
+}
+
+/* 标题栏右侧：最大化 + 关闭。 */
+.__vdi-child-drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--vdi-space-sm);
+}
+
+/* 深色页头上的最大化按钮：默认样式把底色设成同色，悬停时改用提亮描边。 */
+.__vdi-child-drawer .__vdi-maximize-btn:hover {
+  color: var(--vdi-on-dark);
+  background: rgb(255 255 255 / 16%);
+}
+
+.__vdi-child-drawer .__vdi-code-editor {
+  margin: var(--vdi-space-sm) var(--vdi-pad);
+  border: 1px solid var(--vdi-line);
+}
+
+.__vdi-child-drawer .__vdi-code-block-actions {
+  flex: none;
+  padding: var(--vdi-space-sm) var(--vdi-pad);
+  border-top: 1px solid var(--vdi-line);
+  background: var(--vdi-soft);
+}
+
+.__vdi-child-drawer .__vdi-code-block-hint {
+  font-size: var(--vdi-font-size);
+}

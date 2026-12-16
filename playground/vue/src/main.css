@@ -1,0 +1,5 @@
+/* 在页面挂载前按固定顺序加载，避免组件热更新时丢失全局样式。 */
+@import 'antdv-next/dist/reset.css';
+@import 'antdv-next/dist/antd.css';
+@import '../../style.css';
+@import './examples.css';

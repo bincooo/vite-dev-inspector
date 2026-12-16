@@ -1,0 +1,60 @@
+{
+  "name": "vite-dev-inspector",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "dev:vue": "pnpm -C playground/vue dev",
+    "dev:uni": "pnpm -C playground/uni dev:h5",
+    "dev:react": "pnpm -C playground/react dev",
+    "build:packages": "pnpm -r --workspace-concurrency=2 --filter \"./modules/*\" --filter \"./modules/platform/*\" --filter \"./materials/*\" run build",
+    "build:vue": "pnpm -r --workspace-concurrency=2 --filter @vite-dev-inspector/vue... run build",
+    "build:react": "pnpm -r --workspace-concurrency=2 --filter @vite-dev-inspector/react... run build",
+    "build:uni": "pnpm -r --workspace-concurrency=2 --filter @vite-dev-inspector/uni... run build",
+    "build:antdv": "pnpm -r --workspace-concurrency=2 --filter @vite-dev-inspector/antdv... run build",
+    "build:antd": "pnpm -r --workspace-concurrency=2 --filter @vite-dev-inspector/antd... run build",
+    "build:uview": "pnpm -r --workspace-concurrency=2 --filter @vite-dev-inspector/uview... run build",
+    "test": "pnpm -r --workspace-concurrency=1 --filter \"./modules/*\" --filter \"./modules/platform/*\" --filter \"./materials/*\" --if-present run test",
+    "test:packages": "node --test test/packages.test.mjs",
+    "typecheck": "pnpm exec tsc --noEmit && pnpm -r --workspace-concurrency=2 --filter \"./modules/*\" --filter \"./modules/platform/*\" --filter \"./materials/*\" exec tsc -p tsconfig.json --noEmit",
+    "lint": "eslint \"modules/**/*.{ts,tsx,vue}\" \"materials/**/*.{ts,tsx,vue}\" \"playground/**/*.{ts,tsx,vue}\" \"src/**/*.ts\" \"*.config.ts\" \"test/**/*.mjs\"",
+    "lint:fix": "pnpm run lint --fix",
+    "prettier": "prettier --write \"modules/**/*.{ts,tsx,vue,css,scss,md,json}\" \"materials/**/*.{ts,tsx,vue,css,scss,md,json}\" \"playground/**/*.{ts,tsx,vue,css,scss,md,json}\"",
+    "prepare": "husky install"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^6.0.7",
+    "@vue/compiler-core": "^3.5.38",
+    "@vue/compiler-dom": "^3.5.38",
+    "@vue/compiler-sfc": "^3.5.38",
+    "magic-string": "^0.30.21",
+    "vue": "^3.5.38"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "eslint": "^10.5.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^10.9.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
+    "prettier": "^3.8.4",
+    "tailwindcss": "4.1.17",
+    "tsup": "^8.5.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.62.0",
+    "vite": "^7.3.2",
+    "vite-plugin-singlefile": "2.3.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,vue}": "eslint --fix"
+  },
+  "prettier": {
+    "htmlWhitespaceSensitivity": "ignore",
+    "singleQuote": true
+  }
+}

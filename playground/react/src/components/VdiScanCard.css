@@ -1,0 +1,18 @@
+.vdi-scan-card {
+  padding: 12px 16px;
+  background: #fafafa;
+  border: 1px solid transparent;
+}
+.vdi-scan-card.bordered {
+  border-color: #e6e6e6;
+}
+.vdi-scan-card.hoverable:hover {
+  background: #f0f0f0;
+}
+.vdi-scan-card--small {
+  padding: 6px 8px;
+}
+.vdi-scan-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}

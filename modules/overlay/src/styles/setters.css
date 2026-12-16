@@ -1,0 +1,224 @@
+.__vdi-prop-input,
+.__vdi-prop-mode-btn {
+  min-width: 0;
+  width: 100%;
+  height: var(--vdi-control-size);
+  padding: 0 var(--vdi-space-sm);
+  font: var(--vdi-font-size)/1.5 var(--vdi-mono);
+  color: var(--vdi-ink);
+  background: var(--vdi-surface);
+  border: 1px solid var(--vdi-line-strong);
+}
+/* 输入器与抽屉搜索框同规格：13px 字号、28px 高的模式钮。 */
+.__vdi-prop-input {
+  font: 13px/1.5 var(--vdi-mono);
+}
+.__vdi-prop-mode-btn {
+  height: var(--vdi-control-sm);
+}
+
+.__vdi-prop-key {
+  font-weight: 600;
+  background: var(--vdi-soft);
+}
+/* 自绘下拉：button 触发 + 浮层选项面板（原生 option 样式无法控制弹出层）。 */
+.__vdi-prop-selectwrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.__vdi-prop-select {
+  cursor: pointer;
+  appearance: none;
+  padding-right: 26px;
+  text-align: left;
+  background: var(--vdi-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e6e' stroke-width='1.5'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
+}
+.__vdi-prop-selectmenu {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 216px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+  background: var(--vdi-surface);
+  border: 1px solid var(--vdi-ink);
+}
+.__vdi-prop-selectopt {
+  padding: 5px 10px;
+  font: 13px/1.5 var(--vdi-mono);
+  color: var(--vdi-ink);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.__vdi-prop-selectopt:hover {
+  background: var(--vdi-mute);
+}
+.__vdi-prop-selectopt--active,
+.__vdi-prop-selectopt--active:hover {
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  font-weight: 600;
+}
+
+:is(
+  .__vdi-prop-input,
+  .__vdi-drawer-search-input,
+  .__vdi-attr-drawer-search-input
+)::placeholder {
+  color: var(--vdi-weak);
+  opacity: 1;
+}
+
+:is(
+    .__vdi-prop-input,
+    .__vdi-prop-select,
+    .__vdi-drawer-search-input,
+    .__vdi-attr-drawer-search-input
+  ):enabled:hover {
+  border-color: var(--vdi-weak);
+}
+
+:is(
+    .__vdi-prop-input,
+    .__vdi-prop-select,
+    .__vdi-drawer-search-input,
+    .__vdi-attr-drawer-search-input
+  ):enabled:focus {
+  /* 焦点：边框加深至炭黑，外侧一圈浅灰细线，柔和但清晰。 */
+  border-color: var(--vdi-ink);
+  outline: 1px solid var(--vdi-faint);
+  outline-offset: 1px;
+}
+
+.__vdi-prop-mode-btn {
+  padding: 0;
+  font-weight: 600;
+  background: var(--vdi-soft);
+}
+
+.__vdi-prop-mode-btn:enabled:hover {
+  color: var(--vdi-on-dark);
+  background: var(--vdi-solid);
+  border-color: var(--vdi-solid);
+}
+.__vdi-prop-mode-btn:disabled,
+.__vdi-prop-select:disabled {
+  color: var(--vdi-weak);
+  border-color: var(--vdi-mute);
+  background: var(--vdi-soft);
+}
+
+/* BoolSetter：开关的明暗和滑块位置同时指示值。 */
+.__vdi-prop-switch {
+  display: flex;
+  align-items: center;
+  height: var(--vdi-control-size);
+}
+.__vdi-prop-switch-track {
+  position: relative;
+  width: 36px;
+  padding: 3px;
+  background: var(--vdi-neutral);
+}
+/* 滑块缩小，开关仍可在整行高度内点击。 */
+.__vdi-prop-switch-track::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.__vdi-prop-switch-track--on {
+  background: var(--vdi-solid);
+}
+.__vdi-prop-switch-knob {
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: var(--vdi-surface);
+  transition: transform 0.14s;
+}
+.__vdi-prop-switch-track--on .__vdi-prop-switch-knob {
+  transform: translateX(16px);
+}
+.__vdi-prop-switch-track:hover {
+  outline: 1px solid var(--vdi-muted);
+  outline-offset: 2px;
+}
+
+/* CodeSetter：行内和大窗口共享同一编辑器模型。 */
+.__vdi-prop-code-wrap {
+  position: relative;
+  min-width: 0;
+  height: 28px;
+  overflow: hidden;
+  border: 1px solid var(--vdi-deep-edge);
+  background: var(--vdi-deep);
+}
+
+.__vdi-prop-code-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--vdi-on-dark-dim);
+}
+.__vdi-prop-code-expand {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 10;
+  width: 24px;
+  height: 24px;
+  color: var(--vdi-on-dark-dim);
+  background: var(--vdi-solid);
+}
+
+.__vdi-code-popout-mask {
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+}
+
+.__vdi-code-popout {
+  width: clamp(min(560px, 94vw), 68vw, 1152px);
+  height: 68vh;
+  height: 68dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--vdi-deep);
+  border: 1px solid var(--vdi-deep-edge);
+  overflow: hidden;
+}
+
+.__vdi-code-popout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: none;
+  padding: 6px var(--vdi-space-sm) 6px var(--vdi-pad);
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--vdi-hairline);
+}
+
+.__vdi-code-popout-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+@media (max-width: 520px) {
+  .__vdi-prop-input {
+    padding-inline: 6px;
+  }
+}

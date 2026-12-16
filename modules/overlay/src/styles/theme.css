@@ -1,0 +1,229 @@
+/* 只重置由 dom.createElement 创建的控件，不选择宿主页面、Portal 或 Monaco 的节点。 */
+.__vdi-ui {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.__vdi-ui:where(button, input, select) {
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  background: none;
+}
+
+.__vdi-ui:where(button) {
+  cursor: pointer;
+  appearance: none;
+  user-select: none;
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    border-color 0.12s;
+}
+
+.__vdi-ui:where(button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.__vdi-ui:where(button):disabled {
+  cursor: not-allowed;
+}
+
+/* 设计器统一颜色表：__vdi- 系列的取色都来自这里，改色先改这张表。
+   放在 :root，浮层（body 子节点）与页面里的标记控件都能继承同一份。
+   深色面用 --vdi-solid 一档；正文文字仍用 --vdi-ink，避免变浅影响可读性。 */
+:root {
+  /* 浅色面上的文字 */
+  --vdi-ink: #2b2b2b; /* 主文字 */
+  --vdi-ink-soft: #4a4a4a; /* 次级文字 */
+  --vdi-muted: #6e6e6e; /* 弱化文字 */
+  --vdi-weak: #8a8a8a; /* 禁用文字、拖拽把手 */
+  --vdi-faint: #a3a3a3; /* 提示文字 */
+  /* 深色面上的文字 */
+  --vdi-on-dark: #fff; /* 标题、正文 */
+  --vdi-on-dark-dim: #cfcfcf; /* 副标题、说明 */
+  --vdi-on-dark-muted: #999; /* 禁用 */
+  /* 浅色面 */
+  --vdi-surface: #fff; /* 面板、输入框、下拉 */
+  --vdi-soft: #f7f7f7; /* hover、禁用底 */
+  --vdi-mute: #e9e9e9; /* 次级底：页签 hover、禁用按钮 */
+  /* 线 */
+  --vdi-line: #e6e6e6; /* 发丝分界线 */
+  --vdi-line-strong: #c9c9c9; /* 控件边线 */
+  --vdi-scroll: #c2c2c2; /* 滚动条滑块 */
+  /* 深色面：面板标题、主按钮、浮层提示 */
+  --vdi-solid: #383838;
+  --vdi-solid-hover: #4a4a4a;
+  --vdi-solid-active: #555; /* 按下、深色面上的小标签 */
+  --vdi-solid-pressed: #1f1f1f; /* 深色按钮按下 */
+  --vdi-hairline: #4a4a4a; /* 深色面上的分界线 */
+  /* 代码区（Monaco vs-dark） */
+  --vdi-deep: #1e1e1e;
+  --vdi-deep-edge: #555;
+  --vdi-neutral: #9c9c9c; /* 开关关闭轨道 */
+}
+
+/* 每个浮层都是 body 的独立子节点；版式变量留在各自的子树中。 */
+:where(body) > .__vdi-ui {
+  --vdi-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  /* 图文间隔 4px，同组 8px，区块 16px，跨组 24px。 */
+  --vdi-space-xs: 4px;
+  --vdi-space-sm: 8px;
+  --vdi-space-md: 16px;
+  --vdi-space-lg: 24px;
+  --vdi-pad: var(--vdi-space-md);
+  --vdi-font-size: 12px;
+  --vdi-control-size: 28px;
+  --vdi-control-sm: 28px;
+  color-scheme: light;
+  color: var(--vdi-ink);
+  font:
+    400 var(--vdi-font-size)/1.5 'Segoe UI',
+    'Helvetica Neue',
+    Arial,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--vdi-ink);
+}
+
+.__vdi-ui::selection {
+  color: var(--vdi-on-dark);
+  background: var(--vdi-solid-active);
+}
+
+/* 细灰滚动条：Firefox 与 WebKit 统一观感（列表容器的更具体规则仍可覆盖）。 */
+.__vdi-ui {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vdi-scroll) transparent;
+}
+.__vdi-ui::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.__vdi-ui::-webkit-scrollbar-thumb {
+  background: var(--vdi-scroll);
+}
+.__vdi-ui::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.__vdi-icon {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-linecap: square;
+  stroke-width: 1.75;
+  fill: none;
+  pointer-events: none;
+}
+
+.__vdi-close-btn,
+.__vdi-code-popout-close,
+.__vdi-maximize-btn,
+.__vdi-prop-code-expand {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--vdi-control-sm);
+  height: var(--vdi-control-sm);
+  color: inherit;
+}
+
+/* 深色页头上的窗口控件：静默时一圈半透明描边示出可点区域。 */
+.__vdi-close-btn,
+.__vdi-code-popout-close {
+  border: 1px solid rgb(255 255 255 / 35%);
+}
+
+.__vdi-close-btn:hover,
+.__vdi-code-popout-close:hover,
+.__vdi-prop-code-expand:hover {
+  background: var(--vdi-surface);
+  color: var(--vdi-ink);
+}
+.__vdi-close-btn:active,
+.__vdi-code-popout-close:active {
+  background: var(--vdi-mute);
+}
+
+.__vdi-save-btn,
+.__vdi-attr-btn,
+.__vdi-add-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--vdi-space-xs);
+  justify-content: center;
+  align-items: center;
+  height: var(--vdi-control-sm);
+  padding: 0 12px;
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  border: 1px solid transparent;
+  font-size: var(--vdi-font-size);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.__vdi-save-btn:enabled:hover {
+  background: var(--vdi-solid-hover);
+}
+.__vdi-save-btn:enabled:active {
+  background: var(--vdi-solid-pressed);
+}
+
+.__vdi-attr-btn,
+.__vdi-add-btn,
+.__vdi-code-edit-btn,
+.__vdi-code-cancel-btn {
+  color: var(--vdi-ink);
+  background: var(--vdi-surface);
+  border-color: var(--vdi-line-strong);
+}
+
+:is(
+    .__vdi-attr-btn,
+    .__vdi-add-btn,
+    .__vdi-code-edit-btn,
+    .__vdi-code-cancel-btn
+  ):enabled:hover {
+  border-color: var(--vdi-ink);
+  background: var(--vdi-mute);
+}
+
+.__vdi-save-btn:disabled,
+.__vdi-attr-btn:disabled {
+  color: var(--vdi-muted);
+  background: var(--vdi-mute);
+  border-color: var(--vdi-mute);
+}
+
+@media (max-width: 520px) {
+  :where(body) > .__vdi-ui {
+    --vdi-pad: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  :where(body) > .__vdi-ui {
+    --vdi-pad: var(--vdi-space-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .__vdi-ui {
+    transition: none !important;
+  }
+}

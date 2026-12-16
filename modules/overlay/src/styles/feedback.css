@@ -1,0 +1,53 @@
+/* 出错用明确的感叹号与反白标题，不依赖红色。 */
+.__vdi-toast-container {
+  position: fixed;
+  top: var(--vdi-space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--vdi-space-sm);
+  pointer-events: none;
+}
+
+.__vdi-toast {
+  pointer-events: auto;
+  cursor: pointer;
+  width: max-content;
+  max-width: min(384px, 94vw);
+  padding: var(--vdi-space-sm) 12px;
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  border: 1px solid var(--vdi-on-dark);
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+
+.__vdi-toast-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.__vdi-toast-error .__vdi-toast-title::before {
+  content: '!';
+  display: inline-block;
+  margin-right: var(--vdi-space-sm);
+  background: var(--vdi-surface);
+  color: var(--vdi-ink);
+  width: 16px;
+  text-align: center;
+  line-height: 16px;
+}
+.__vdi-toast-content {
+  margin: var(--vdi-space-xs) 0 0 var(--vdi-space-lg);
+  color: var(--vdi-on-dark-dim);
+}
+.__vdi-toast-visible {
+  opacity: 1;
+  transform: translateY(0);
+}

@@ -1,0 +1,331 @@
+/* 审查入口固定右下角，切换前后点击位置保持一致。 */
+.__vdi-gear-btn {
+  position: fixed;
+  z-index: 9997;
+  right: max(var(--vdi-edge), env(safe-area-inset-right));
+  bottom: max(var(--vdi-edge), env(safe-area-inset-bottom));
+  display: flex;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+}
+
+.__vdi-gear-btn {
+  --vdi-edge: 12px;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+.__vdi-gear-btn:focus-visible {
+  outline-offset: 2px;
+  background: var(--vdi-surface);
+}
+
+/* 机械猫各部件采用 SVG 的 224 × 224 坐标系。只动图案，不移动按钮热区。 */
+.__vdi-mascot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 1.6px rgb(0 0 0 / 29%));
+}
+.__vdi-cat-face {
+  filter: drop-shadow(0 0 2.8px rgb(255 255 255 / 55%));
+}
+.__vdi-cat-paw,
+.__vdi-cat-glass {
+  filter: drop-shadow(1.5px 2.5px 3px rgb(0 0 0 / 32%));
+}
+.__vdi-cat-paw {
+  transform-origin: 152px 192px;
+}
+.__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-cat-paw {
+  transform: translateY(-2px) rotate(-21deg) scale(1.07);
+}
+.__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-cat-eyes {
+  opacity: 0;
+}
+.__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-cat-smile {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .__vdi-mascot {
+    transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.38, 1.3);
+    transform-origin: 50% 75%;
+  }
+  .__vdi-cat-head {
+    transform-origin: 112px 171px;
+    animation: __vdi-peek 3.6s ease-in-out infinite;
+  }
+  .__vdi-cat-eyes,
+  .__vdi-cat-smile {
+    transition: opacity 0.1s;
+  }
+  .__vdi-cat-eyes {
+    transform-origin: 112px 106px;
+    animation: __vdi-blink 5.2s ease-in-out infinite;
+  }
+  .__vdi-cat-glass {
+    transform-origin: 71px 195px;
+    transition: transform 0.28s ease-out;
+  }
+  .__vdi-cat-paw {
+    transition: transform 0.2s ease-out;
+  }
+  .__vdi-gear-btn:hover .__vdi-mascot {
+    transform: translateY(-1px) scale(1.1);
+  }
+  .__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-cat-glass {
+    transform: translateY(-2px) rotate(7deg) scale(1.055);
+  }
+  .__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-cat-spark {
+    transform-origin: 35px 125px;
+    animation: __vdi-glint 0.85s ease-out 0.16s;
+  }
+  .__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-cat-paw {
+    animation: __vdi-wave 1.65s ease-in-out 0.2s infinite;
+  }
+  .__vdi-gear-btn:is(:active, :focus-visible) .__vdi-mascot {
+    transform: scale(0.95);
+  }
+}
+@keyframes __vdi-peek {
+  50% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+@keyframes __vdi-blink {
+  0%,
+  30%,
+  34%,
+  81%,
+  85%,
+  100% {
+    transform: scaleY(1);
+  }
+  32%,
+  83% {
+    transform: scaleY(0.13);
+  }
+}
+@keyframes __vdi-wave {
+  16%,
+  48% {
+    transform: translateY(-1px) rotate(8deg) scale(1.08);
+  }
+  32%,
+  64%,
+  100% {
+    transform: translateY(-2px) rotate(-21deg) scale(1.07);
+  }
+}
+@keyframes __vdi-glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(-30deg);
+  }
+  44% {
+    opacity: 1;
+    transform: scale(1.28) rotate(14deg);
+  }
+}
+
+/* 提示浮在按钮左边，不扩大按钮热区，也不挡住宿主的指针事件。 */
+.__vdi-gear-hint {
+  position: absolute;
+  right: calc(100% + var(--vdi-space-sm));
+  display: flex;
+  align-items: center;
+  gap: var(--vdi-space-sm);
+  max-width: calc(100vw - 80px);
+  padding: 6px var(--vdi-space-sm) 6px 12px;
+  font-weight: 500;
+  color: var(--vdi-on-dark);
+  background: var(--vdi-solid);
+  outline: 1px solid var(--vdi-on-dark);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.__vdi-keycap {
+  display: inline-block;
+  padding: 0 var(--vdi-space-xs);
+  font: 500 11px/16px var(--vdi-mono);
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--vdi-line-strong);
+  pointer-events: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.__vdi-gear-hint .__vdi-keycap {
+  color: var(--vdi-on-dark);
+  border-color: var(--vdi-muted);
+}
+.__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-gear-hint {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .__vdi-gear-hint {
+    transform: translateX(5px);
+    transition:
+      transform 0.15s,
+      opacity 0.15s,
+      visibility 0.15s;
+  }
+  .__vdi-gear-btn:is(:hover, :focus-visible) .__vdi-gear-hint {
+    transform: translateX(0);
+  }
+}
+
+/* 顶栏：标题居左、命令居右，整宽贴顶，页面在其下让位。 */
+.__vdi-history-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9997;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  /* 暗色审查栏用颜色表里的深色面，与下方浅色路径栏留一条淡分界。 */
+  border-bottom: 1px solid var(--vdi-hairline);
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  white-space: nowrap;
+  user-select: none;
+}
+.__vdi-history-title {
+  display: flex;
+  align-items: center;
+  gap: var(--vdi-space-xs);
+  padding-left: var(--vdi-space-sm);
+  font-size: 13px;
+  font-weight: 600;
+}
+.__vdi-history-title .__vdi-icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+/* 路径条：审查区列第一行（top36 与面板标题同高、仅审查区宽，由 syncPageLayout 定位）。 */
+.__vdi-path-strip {
+  position: fixed;
+  top: 36px;
+  left: 0;
+  right: 0;
+  z-index: 9997;
+  display: flex;
+  align-items: center;
+  gap: var(--vdi-space-xs);
+  height: 24px;
+  padding-left: var(--vdi-space-sm);
+  /* 仅底边框：左右由面板分界（防双线）。 */
+  border-bottom: 1px solid var(--vdi-line);
+  background: var(--vdi-surface);
+  font: 400 11px/16px var(--vdi-mono);
+  color: var(--vdi-ink-soft);
+  white-space: nowrap;
+  user-select: none;
+  overflow: hidden;
+}
+.__vdi-path-strip-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 画布模式分段：路径条内轻量字组，激活反白与页签语言一致。 */
+.__vdi-canvas-modes {
+  display: flex;
+  flex: none;
+  height: 100%;
+  border-left: 1px solid var(--vdi-line);
+}
+.__vdi-canvas-mode-btn {
+  height: 100%;
+  padding: 0 var(--vdi-space-sm);
+  border: 0;
+  border-radius: 0;
+  background: var(--vdi-surface);
+  color: var(--vdi-ink-soft);
+  font: 11px/16px var(--vdi-mono);
+  cursor: pointer;
+}
+.__vdi-canvas-mode-btn + .__vdi-canvas-mode-btn {
+  border-left: 1px solid var(--vdi-line);
+}
+.__vdi-canvas-mode-btn:hover {
+  background: var(--vdi-soft);
+}
+.__vdi-canvas-mode-btn--active,
+.__vdi-canvas-mode-btn--active:hover {
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark);
+  font-weight: 600;
+}
+.__vdi-path-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--vdi-line);
+  border-radius: 0;
+  background: var(--vdi-surface);
+  color: var(--vdi-ink-soft);
+  cursor: pointer;
+}
+.__vdi-path-refresh:hover {
+  background: var(--vdi-soft);
+}
+.__vdi-path-refresh .__vdi-icon {
+  width: 13px;
+  height: 13px;
+}
+.__vdi-history-actions {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  /* 去分组竖线：按钮靠留白分组，顶栏更轻。 */
+}
+.__vdi-history-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vdi-space-xs);
+  /* 顶栏去上边框后内容区 +1px：锁 34px 保持原按钮几何（host 断言）。 */
+  height: 34px;
+  width: auto;
+  padding: 0 10px;
+}
+.__vdi-history-btn:hover {
+  background: var(--vdi-solid-hover);
+}
+.__vdi-history-btn:active {
+  background: var(--vdi-solid-active);
+}
+.__vdi-history-btn--disabled {
+  /* 无记录时不可点击：颜色弱化 + 不吃指针，hover 也不提亮。 */
+  color: var(--vdi-on-dark-muted);
+  pointer-events: none;
+}
+.__vdi-history-btn--disabled:hover {
+  background: none;
+}
+@media (max-width: 320px) {
+  .__vdi-history-btn {
+    padding-inline: var(--vdi-space-sm);
+  }
+}

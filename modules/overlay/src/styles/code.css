@@ -1,0 +1,124 @@
+/* 代码抽屉。边缘与分隔条均保留 6px 的可拖动区域。 */
+.__vdi-code-drawer {
+  min-width: min(320px, 100vw);
+}
+.__vdi-code-drawer-resizer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 1;
+}
+
+.__vdi-code-drawer-body,
+.__vdi-code-split-wrap,
+.__vdi-code-block {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.__vdi-code-drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.__vdi-code-split-wrap {
+  flex: 1 1 0;
+  min-height: 300px;
+}
+.__vdi-code-splitter {
+  flex: 0 0 6px;
+  cursor: ns-resize;
+  background: var(--vdi-mute);
+}
+.__vdi-code-splitter::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 2px;
+  margin: 2px auto;
+  background: var(--vdi-weak);
+}
+
+.__vdi-code-drawer-resizer:hover,
+.__vdi-code-splitter:hover,
+.__vdi-code-splitter:active {
+  background: var(--vdi-muted);
+}
+
+.__vdi-code-block {
+  gap: var(--vdi-space-sm);
+  padding: var(--vdi-space-sm) var(--vdi-pad);
+  background: var(--vdi-surface);
+}
+
+.__vdi-code-drawer-body > .__vdi-code-block {
+  border-top: 1px solid var(--vdi-line);
+}
+.__vdi-code-block-header,
+.__vdi-code-block-actions,
+.__vdi-code-buttons {
+  display: flex;
+  gap: var(--vdi-space-sm);
+  align-items: center;
+}
+
+.__vdi-code-block-header {
+  justify-content: space-between;
+}
+.__vdi-code-block-title {
+  font: 600 14px/20px var(--vdi-mono);
+}
+.__vdi-maximize-btn {
+  width: 24px;
+  height: 24px;
+}
+.__vdi-maximize-btn:hover {
+  color: var(--vdi-on-dark);
+  background: var(--vdi-solid);
+}
+
+.__vdi-code-editor {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--vdi-deep);
+}
+
+.__vdi-code-block-hint {
+  flex: 1;
+  color: var(--vdi-muted);
+  overflow-wrap: anywhere;
+}
+.__vdi-code-buttons:empty {
+  display: none;
+}
+.__vdi-code-block-actions .__vdi-save-btn {
+  height: var(--vdi-control-sm);
+  padding-inline: 10px;
+}
+.__vdi-code-scoped {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: var(--vdi-space-xs);
+  cursor: pointer;
+  font-family: var(--vdi-mono);
+}
+.__vdi-code-scoped-input {
+  cursor: pointer;
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 480px) {
+  .__vdi-code-block-actions {
+    flex-wrap: wrap;
+  }
+  .__vdi-code-block-actions .__vdi-save-btn {
+    padding-inline: var(--vdi-space-sm);
+  }
+}
