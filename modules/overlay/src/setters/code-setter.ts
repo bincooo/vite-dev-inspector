@@ -1,6 +1,6 @@
 import { iconButton } from '../glyph';
-import { state } from '../state';
-import { createElement } from '../dom';
+import { surface, setSurface } from '../panel/registry';
+import { el } from '../ui/element';
 import { stripCommonIndent, applyIndent } from '../indent';
 import {
   createEditor,
@@ -13,16 +13,25 @@ import type { SetterDef } from './types';
 
 /** 大窗口只拥有视图，模型由行内输入器统一释放。 */
 function openPopout(monaco: MonacoAPI, model: MonacoModel) {
-  if (state.codePopout) return;
-  const mask = createElement('div', '__vdi-code-popout-mask');
-  state.codePopout = mask;
-  const popout = createElement('div', '__vdi-code-popout');
-  const header = createElement('div', '__vdi-code-popout-header');
+  if (surface('codePopout')) return;
   const closeBtn = iconButton('__vdi-code-popout-close', 'close', '关闭');
-  header.append(createElement('span', undefined, '代码编辑'), closeBtn);
-  const body = createElement('div', '__vdi-code-popout-body');
-  popout.append(header, body);
-  mask.appendChild(popout);
+  const body = el('div', '__vdi-code-popout-body');
+  const mask = el('div', {
+    cls: '__vdi-code-popout-mask',
+    children: [
+      el('div', {
+        cls: '__vdi-code-popout',
+        children: [
+          el('div', {
+            cls: '__vdi-code-popout-header',
+            children: [el('span', { text: '代码编辑' }), closeBtn],
+          }),
+          body,
+        ],
+      }),
+    ],
+  });
+  setSurface('codePopout', mask);
   document.body.appendChild(mask);
 
   const editor = createEditor(monaco, body, model, {
@@ -31,18 +40,18 @@ function openPopout(monaco: MonacoAPI, model: MonacoModel) {
     lineNumbers: 'on',
   });
   const close = () => {
-    if (state.codePopout !== mask) return;
+    if (surface('codePopout') !== mask) return;
     editor.dispose();
-    state.codePopout = null;
+    setSurface('codePopout', null);
     mask.remove();
   };
-  closeBtn.onclick = close;
-  mask.onmousedown = (e) => {
-    e.stopPropagation();
-    if (e.target === mask) close();
-  };
+  closeBtn.addEventListener('click', close);
+  mask.addEventListener('mousedown', (event) => {
+    event.stopPropagation();
+    if (event.target === mask) close();
+  });
   requestAnimationFrame(() => {
-    if (state.codePopout === mask) editor.focus();
+    if (surface('codePopout') === mask) editor.focus();
   });
   return close;
 }
@@ -58,13 +67,14 @@ export const codeSetter: SetterDef = {
   icon: '{ }',
   label: '代码',
   build(entry) {
-    const container = createElement('div', '__vdi-prop-code-wrap');
-    const loading = createElement(
-      'div',
-      '__vdi-prop-code-loading',
-      '加载编辑器…',
-    );
-    container.appendChild(loading);
+    const loading = el('div', {
+      cls: '__vdi-prop-code-loading',
+      text: '加载编辑器…',
+    });
+    const container = el('div', {
+      cls: '__vdi-prop-code-wrap',
+      children: [loading],
+    });
     const { text, indent } = stripCommonIndent(entry.value ?? '');
     let cleanup: (() => void) | undefined;
     cleanups.set(container, () => cleanup?.());
@@ -86,10 +96,10 @@ export const codeSetter: SetterDef = {
           'expand',
           '大窗口编辑',
         );
-        expand.onclick = (e) => {
-          e.stopPropagation();
-          if (!state.codePopout) closePopout = openPopout(monaco, model);
-        };
+        expand.addEventListener('click', (event) => {
+          event.stopPropagation();
+          if (!surface('codePopout')) closePopout = openPopout(monaco, model);
+        });
         container.appendChild(expand);
         cleanup = () => {
           closePopout?.();

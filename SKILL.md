@@ -12,7 +12,7 @@ tags: [vue, vite, inspector, sfc]
 ## 物料扫描 componentScan（vite 插件配置）
 
 ```ts
-viteDevInspector({
+inspector({
   componentScan: ['./src/components'], // 相对 Vite root 的目录（可多个）
 });
 ```
@@ -34,12 +34,12 @@ viteDevInspector({
 - 文件变更自动重扫，结果有变化时整页刷新（cfg 为 HTML 注入快照）。
 - 相对导入须带扩展名（如 `'./Foo.vue'`）——Vite 默认 resolve 不含 `.vue`。
 
-## React 平台接入（@vite-dev-inspector/react）
+## React 平台接入（@vdi/react）
 
 ```ts
 // vite.config.ts —— 须置于 @vitejs/plugin-react 之前
-import reactDevInspector from '@vite-dev-inspector/react';
-plugins: [reactDevInspector({}), react()],
+import inspector from '@vdi/react';
+plugins: [inspector({}), react()],
 ```
 
 - 编译期在 JSX 开标签注入 `data-source-file="r<根>:<路径>:<行>:<列>"`（协议与
@@ -107,26 +107,26 @@ MCP 等价调用：`tools/call {name:"get_props", arguments:{file:"r0:src/App.vu
 
 ## 4. 路由总览 (19 个 POST = 19 个 MCP 工具，`/a-b` ↔ `a_b`)
 
-| 路由                 | 功能                                                                                                                                          | 写文件 |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| reportSelection     | 悬浮层上报选中项 `{file,tag}`，空 `file` 取消选中                                                                                             | 否     |
-| getSelection        | 当前选中快照 {selection:{source,tag,at}/null} at过期>30s重选                                                                                  | 否     |
-| listComponents      | 扫描.vue                                                                                                                                      | 否     |
+| 路由               | 功能                                                                                                                                          | 写文件 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| reportSelection    | 悬浮层上报选中项 `{file,tag}`，空 `file` 取消选中                                                                                             | 否     |
+| getSelection       | 当前选中快照 {selection:{source,tag,at}/null} at过期>30s重选                                                                                  | 否     |
+| listComponents     | 扫描.vue                                                                                                                                      | 否     |
 | getComponentConfig | 读vite.config.ts的componentConfig物料目录 {componentEntries:[{name,icon,groups:[{group,items:[{tag,label,snippet,icon,imports}]}]}]}          | 否     |
-| resolvePath         | 解析坐标->{absolutePath,line,col}                                                                                                             | 否     |
-| getProps            | 读属性 {tag,selfClosing,props:[{key,value}]} key保留:class :src @click v-if                                                                   | 否     |
-| updateProps         | **全量覆盖** props[] 先get再改再传                                                                                                            | 是     |
+| resolvePath        | 解析坐标->{absolutePath,line,col}                                                                                                             | 否     |
+| getProps           | 读属性 {tag,selfClosing,props:[{key,value}]} key保留:class :src @click v-if                                                                   | 否     |
+| updateProps        | **全量覆盖** props[] 先get再改再传                                                                                                            | 是     |
 | getChildText       | 读子节点 {content,start,end} 自闭合start==end                                                                                                 | 否     |
 | updateChildText    | 替换子节点 自闭合+非空自动转配对                                                                                                              | 是     |
-| getBlock            | 读SFC块 {script?,style? {kind,content,start,end}} line/col占位                                                                                | 否     |
-| updateBlock         | 替/新建块 {kind:script/style,content,scoped} scoped仅新建style生效，如果getBlock为空会新建块                                                 | 是     |
-| insertComponent     | 插入 {file,line,col,componentTag/tag,direction:before/inside/after,snippet,imports[]} snippet优先 否则CATALOG Custom必须传snippet imports幂等 | 是     |
-| deleteElement       | 删除完整区间                                                                                                                                  | 是     |
-| duplicateElement    | 同级复制                                                                                                                                      | 是     |
-| moveElement         | 移动 {file,line,col,target:{file},direction} **仅同文件** v1 跨文件用get+insert+delete替代, 禁止移到后代                                      | 是     |
-| getHistory          | 查看 `{canUndo,canRedo,entries}`，最近最多 10 条摘要                                                                                          | 否     |
-| undo                 | 撤销最近一次写入，空栈返回 `success:false`                                                                                                    | 是     |
-| redo                 | 重做最近一次撤销，新写入会清空重做栈                                                                                                          | 是     |
+| getBlock           | 读SFC块 {script?,style? {kind,content,start,end}} line/col占位                                                                                | 否     |
+| updateBlock        | 替/新建块 {kind:script/style,content,scoped} scoped仅新建style生效，如果getBlock为空会新建块                                                  | 是     |
+| insertComponent    | 插入 {file,line,col,componentTag/tag,direction:before/inside/after,snippet,imports[]} snippet优先 否则CATALOG Custom必须传snippet imports幂等 | 是     |
+| deleteElement      | 删除完整区间                                                                                                                                  | 是     |
+| duplicateElement   | 同级复制                                                                                                                                      | 是     |
+| moveElement        | 移动 {file,line,col,target:{file},direction} **仅同文件** v1 跨文件用get+insert+delete替代, 禁止移到后代                                      | 是     |
+| getHistory         | 查看 `{canUndo,canRedo,entries}`，最近最多 10 条摘要                                                                                          | 否     |
+| undo               | 撤销最近一次写入，空栈返回 `success:false`                                                                                                    | 是     |
+| redo               | 重做最近一次撤销，新写入会清空重做栈                                                                                                          | 是     |
 | openInEditor       | 调编辑器 {file,line,col,editor:vscode/webstorm/idea/atom/sublime} 需授权                                                                      | 否     |
 
 HMR: 所有写接口成功自动热更新
@@ -137,12 +137,12 @@ HMR: 所有写接口成功自动热更新
 
 ## 5. 错误码
 
-| 码  | 场景                            | 新提示                                                               |
-| --- | ------------------------------- | -------------------------------------------------------------------- |
-| 400 | 格式/空/绝对路径/N越界/target缺 | Bad Request: 期望 rN:path:line:col 或 Missing target                 |
-| 400 | 跨文件/后代                     | Cross-file not supported in v1 / Move rejected: target是后代         |
-| 403 | 路径越界                        | Forbidden: 超出指定项目根                                            |
+| 码  | 场景                            | 新提示                                                              |
+| --- | ------------------------------- | ------------------------------------------------------------------- |
+| 400 | 格式/空/绝对路径/N越界/target缺 | Bad Request: 期望 rN:path:line:col 或 Missing target                |
+| 400 | 跨文件/后代                     | Cross-file not supported in v1 / Move rejected: target是后代        |
+| 403 | 路径越界                        | Forbidden: 超出指定项目根                                           |
 | 404 | 元素/块未找到                   | Element not found: HMR后行号偏移，请重getSelection; Block not found |
-| 500 | IO/AST/exec                     | {error: msg}                                                         |
+| 500 | IO/AST/exec                     | {error: msg}                                                        |
 
 统一 `{error: 可操作建议}`

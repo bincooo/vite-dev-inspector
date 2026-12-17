@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { EDITOR_PROTOCOLS } from '@vite-dev-inspector/shared';
+import { EDITOR_PROTOCOLS } from '@vdi/shared';
 import {
   HttpError,
   readString,

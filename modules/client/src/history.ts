@@ -1,9 +1,5 @@
 /** 内存双栈按写入顺序跨文件撤销；新写入清空重做栈，重启服务后历史清空。 */
-import type {
-  HistoryCounts,
-  HistoryEntry,
-  HistoryResult,
-} from '@vite-dev-inspector/shared';
+import type { HistoryCounts, HistoryEntry, HistoryResult } from '@vdi/shared';
 import fs from 'node:fs';
 import path from 'node:path';
 

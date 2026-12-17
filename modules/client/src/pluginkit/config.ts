@@ -1,13 +1,18 @@
-import type { InspectorPlatform } from '@vite-dev-inspector/shared/source-ref';
-import type { ComponentConfigEntry } from '@vite-dev-inspector/shared';
-import { API_PREFIX, EDITOR_PROTOCOLS } from '@vite-dev-inspector/shared';
-import { toComponentEntries } from '@vite-dev-inspector/shared/catalog';
+import type { InspectorPlatform } from '@vdi/shared/source-ref';
+import type { ComponentConfigEntry } from '@vdi/shared';
+import { API_PREFIX, EDITOR_PROTOCOLS } from '@vdi/shared';
+import { toComponentEntries } from '@vdi/shared/catalog';
 import type { DEFAULT_OPTIONS, PluginEntry } from './options';
 
 /** 兼容 buildCfgJson 独立调用：无需提供 transform 专用选项或完整物料库。 */
 export interface ResolvedInspectorOptions extends Pick<
   typeof DEFAULT_OPTIONS,
-  'attrName' | 'editor' | 'shortcut' | 'toggleBtn'
+  | 'attrName'
+  | 'editor'
+  | 'shortcut'
+  | 'toggleBtn'
+  | 'componentPanel'
+  | 'propPanel'
 > {
   plugins?: PluginEntry[];
 }
@@ -92,6 +97,8 @@ export function buildCfgJson(
     projectRoots,
     shortcut: options.shortcut,
     toggleBtn: options.toggleBtn,
+    componentPanel: options.componentPanel,
+    propPanel: options.propPanel,
     componentEntries: [
       ...toComponentEntries(splitPlugins(options.plugins).materials),
       // 扫描产物无 expand 字段，直接并入（服务端 API 与 cfg 保持同序）。

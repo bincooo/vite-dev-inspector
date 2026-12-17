@@ -8,7 +8,7 @@ export {
   type PluginSkeletonConfig,
   type PluginRegistry,
   DEFAULT_OPTIONS,
-  type DevInspectorOptions,
+  type InspectorOptions,
 } from './options';
 export { createInspectorPlugin } from './plugin';
 export { createScanStore, type ScanStore } from './scan';

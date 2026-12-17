@@ -2,18 +2,18 @@ import { copyFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { defineConfig } from 'tsup';
 
-// 从 modules/platform/*、materials/* 或 modules/* 的包目录运行。工作区依赖连同
+// 从 modules/platform/*、material/* 或 modules/* 的包目录运行。工作区依赖连同
 // 声明一起打包，不让发布后的类型引用私有 client / runtime 或仅在仓库内安装的开发依赖。
 //
 // 目录布局（三者都要能解析到 modules/ 下的源码与 overlay 产物）：
 //   modules/platform/vue   → ../../          → modules/
-//   materials/antdv        → ../modules/     → modules/
+//   material/antdv        → ../modules/     → modules/
 //   modules/client         → ../             → modules/
 const parentName = basename(resolve(process.cwd(), '..'));
 const up =
   parentName === 'platform'
     ? '../../'
-    : parentName === 'materials'
+    : parentName === 'material'
       ? '../modules/'
       : '../';
 const includeOverlay =
@@ -37,9 +37,9 @@ export default defineConfig({
     resolve: ['magic-string'],
     compilerOptions: {
       paths: {
-        '@vite-dev-inspector/*': [`${up}*/src/index.ts`],
-        '@vite-dev-inspector/shared/*': [`${up}shared/src/*`],
-        '@vite-dev-inspector/shared/node': [`${up}shared/src/node.ts`],
+        '@vdi/*': [`${up}*/src/index.ts`],
+        '@vdi/shared/*': [`${up}shared/src/*`],
+        '@vdi/shared/node': [`${up}shared/src/node.ts`],
       },
     },
   },

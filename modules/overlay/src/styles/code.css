@@ -1,8 +1,8 @@
-/* 代码抽屉。边缘与分隔条均保留 6px 的可拖动区域。 */
-.__vdi-code-drawer {
+/* 代码面板。边缘与分隔条均保留 6px 的可拖动区域。 */
+.__vdi-code-panel {
   min-width: min(320px, 100vw);
 }
-.__vdi-code-drawer-resizer {
+.__vdi-code-panel-resizer {
   position: absolute;
   inset: 0 auto 0 0;
   width: 6px;
@@ -10,7 +10,7 @@
   z-index: 1;
 }
 
-.__vdi-code-drawer-body,
+.__vdi-code-panel-body,
 .__vdi-code-split-wrap,
 .__vdi-code-block {
   display: flex;
@@ -19,7 +19,7 @@
   overflow: hidden;
 }
 
-.__vdi-code-drawer-body {
+.__vdi-code-panel-body {
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -42,7 +42,7 @@
   background: var(--vdi-weak);
 }
 
-.__vdi-code-drawer-resizer:hover,
+.__vdi-code-panel-resizer:hover,
 .__vdi-code-splitter:hover,
 .__vdi-code-splitter:active {
   background: var(--vdi-muted);
@@ -54,7 +54,7 @@
   background: var(--vdi-surface);
 }
 
-.__vdi-code-drawer-body > .__vdi-code-block {
+.__vdi-code-panel-body > .__vdi-code-block {
   border-top: 1px solid var(--vdi-line);
 }
 .__vdi-code-block-header,

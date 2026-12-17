@@ -4,8 +4,8 @@ import type {
   InspectEvent,
   SelectEvent,
   Unregister,
-} from '@vite-dev-inspector/shared';
-import { installHost as sharedInstallHost } from '@vite-dev-inspector/shared/browser';
+} from '@vdi/shared';
+import { installHost as sharedInstallHost } from '@vdi/shared/browser';
 import { state } from './state';
 import { post } from './api';
 import { getElementTagName } from './dom';

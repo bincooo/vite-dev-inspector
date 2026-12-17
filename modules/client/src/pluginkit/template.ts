@@ -1,6 +1,6 @@
 // parse 由平台注入，避免 uni-app 预热 CJS 缓存前加载到错误的 compiler-sfc 版本。
 import type { SFCParseResult } from '@vue/compiler-sfc';
-import { loadScript } from '@vite-dev-inspector/shared/node';
+import { loadScript } from '@vdi/shared/node';
 import fs from 'node:fs';
 
 /** 调用方注入的 `@vue/compiler-sfc` parse 函数形状。 */
@@ -69,7 +69,7 @@ export function buildDiskLineMap(
 /** 开发页首次注入时才读文件。优先用发布包自带的 IIFE，其次尝试工作区产物。 */
 let overlayScript: string | undefined;
 export function loadOverlayScript(): string {
-  // loadScript 以 @vite-dev-inspector/shared/node 的 import.meta.url 为锚点，
+  // loadScript 以 @vdi/shared/node 的 import.meta.url 为锚点，
   // 而 shared/node 可能被内联到不同位置，故列出所有可能的 dist 层级。
   return (overlayScript ??= loadScript(
     './overlay.iife.js', // 发布包 dist（onSuccess 复制）

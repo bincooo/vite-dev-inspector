@@ -23,7 +23,12 @@ describe('deleteElement - 元素与前置内容共行', () => {
     // <span> 与父开标签 <a-space> 共行；删除 span 后行内只剩 <a-card><a-space></a-space></a-card>
     const sfc = `<template>\n  <a-card><a-space><span>项</span></a-space></a-card>\n</template>`;
     const loc = locate(sfc, 'span');
-    const out = deleteElement(sfc, 'Foo.vue', loc.line, loc.col);
+    const out = deleteElement({
+      source: sfc,
+      file: 'Foo.vue',
+      line: loc.line,
+      col: loc.col,
+    });
     expectTemplateParses(out);
     expect(out).toContain('<a-space></a-space>');
     expect(out).not.toContain('<span>项</span>');
@@ -35,7 +40,12 @@ describe('deleteElement - 元素与前置内容共行', () => {
     // 行 2：`  <div><a><b/></a><c/></div>`
     const sfc = `<template>\n  <div><a><b/></a><c/></div>\n</template>`;
     const loc = locate(sfc, 'b');
-    const out = deleteElement(sfc, 'Foo.vue', loc.line, loc.col);
+    const out = deleteElement({
+      source: sfc,
+      file: 'Foo.vue',
+      line: loc.line,
+      col: loc.col,
+    });
     expectTemplateParses(out);
     expect(out.split('\n')[1]).toBe('  <div><a></a><c/></div>');
   });
@@ -44,7 +54,12 @@ describe('deleteElement - 元素与前置内容共行', () => {
     // 行 3：`    <p>x</p>` 独占一行
     const sfc = `<template>\n  <a-card>\n    <p>x</p>\n  </a-card>\n</template>`;
     const loc = locate(sfc, 'p');
-    const out = deleteElement(sfc, 'Foo.vue', loc.line, loc.col);
+    const out = deleteElement({
+      source: sfc,
+      file: 'Foo.vue',
+      line: loc.line,
+      col: loc.col,
+    });
     expectTemplateParses(out);
     // <p> 整行（含缩进与换行）被删，下一行  </a-card> 顶上，无空行
     expect(out).toBe(`<template>\n  <a-card>\n  </a-card>\n</template>`);
@@ -61,12 +76,8 @@ describe('moveElement - 源与前置内容共行', () => {
     const src = locate(sfc, 'span');
     const target = locate(sfc, 'b-target');
     const out = moveElement(
-      sfc,
-      'Foo.vue',
-      src.line,
-      src.col,
-      target.line,
-      target.col,
+      { source: sfc, file: 'Foo.vue', line: src.line, col: src.col },
+      target,
       'before',
     );
     expect(out).not.toBeNull();
@@ -84,12 +95,8 @@ describe('moveElement - 源与前置内容共行', () => {
     const src = locate(sfc, 'p');
     const target = locate(sfc, 'b-target');
     const out = moveElement(
-      sfc,
-      'Foo.vue',
-      src.line,
-      src.col,
-      target.line,
-      target.col,
+      { source: sfc, file: 'Foo.vue', line: src.line, col: src.col },
+      target,
       'before',
     );
     expect(out).not.toBeNull();

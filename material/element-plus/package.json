@@ -1,0 +1,28 @@
+{
+  "name": "@vdi/element-plus",
+  "version": "0.0.1",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./expand": "./dist/expand.iife.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "pnpm run build:plugin && pnpm run build:expand",
+    "build:plugin": "tsup --config ../../tsup.publish.config.ts",
+    "build:expand": "vite build"
+  },
+  "devDependencies": {
+    "@vdi/shared": "workspace:*",
+    "element-plus": "^2.14.9",
+    "vite": "^7.3.2"
+  }
+}

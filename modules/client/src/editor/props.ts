@@ -1,7 +1,8 @@
-import type { PropEntry } from '@vite-dev-inspector/shared';
+import type { PropEntry } from '@vdi/shared';
 import { NodeTypes } from '@vue/compiler-core';
 import { editJsxElementProps, getJsxElementProps } from './jsx';
 import { locateElement, openTagRange, replaceRange } from './template';
+import type { EditTarget } from './target';
 
 export interface ElementProps {
   tag: string;
@@ -9,20 +10,15 @@ export interface ElementProps {
   props: PropEntry[];
 }
 
-export function getElementProps(
-  sfcSource: string,
-  filePath: string,
-  line: number,
-  col: number,
-): ElementProps | null {
+export function getElementProps(target: EditTarget): ElementProps | null {
   // 非 .vue（React JSX 等）先走 JSX 定位；失败回落 Vue 保持旧行为。
-  if (!filePath.endsWith('.vue')) {
-    const jsx = getJsxElementProps(sfcSource, filePath, line, col);
+  if (!target.file.endsWith('.vue')) {
+    const jsx = getJsxElementProps(target);
     if (jsx) return jsx;
   }
-  const target = locateElement(sfcSource, filePath, line, col);
-  if (!target) return null;
-  const { el } = target;
+  const located = locateElement(target);
+  if (!located) return null;
+  const { el } = located;
   const props = el.props.map((prop) => {
     if (prop.type === NodeTypes.ATTRIBUTE) {
       return { key: prop.name, value: prop.value?.content ?? '' };
@@ -44,19 +40,16 @@ function quoteAttrValue(value: string): string {
 }
 
 export function editElementProps(
-  sfcSource: string,
-  filePath: string,
-  line: number,
-  col: number,
+  target: EditTarget,
   newProps: PropEntry[],
 ): string {
-  if (!filePath.endsWith('.vue')) {
-    const jsx = editJsxElementProps(sfcSource, filePath, line, col, newProps);
+  if (!target.file.endsWith('.vue')) {
+    const jsx = editJsxElementProps(target, newProps);
     if (jsx !== null) return jsx;
   }
-  const target = locateElement(sfcSource, filePath, line, col);
-  const range = target && openTagRange(target);
-  if (!range) return sfcSource;
+  const located = locateElement(target);
+  const range = located && openTagRange(located);
+  if (!range) return target.source;
   const attrs = newProps
     .map(({ key, value }) => {
       const name = key.trim();
@@ -64,5 +57,5 @@ export function editElementProps(
       return value === '' ? ` ${name}` : ` ${name}=${quoteAttrValue(value)}`;
     })
     .join('');
-  return replaceRange(sfcSource, range.tagNameEnd, range.openTagEnd, attrs);
+  return replaceRange(target.source, range.tagNameEnd, range.openTagEnd, attrs);
 }

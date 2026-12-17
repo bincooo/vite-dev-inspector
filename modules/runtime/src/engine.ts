@@ -121,7 +121,7 @@ function scopedRegistry<T>(ctx: PluginContext, api: Registry<T>): Registry<T> {
  */
 export function createEngine(options: EngineOptions = {}): Engine {
   const {
-    engineVersion = '1.0.0',
+    engineVersion = '0.0.1',
     initialConfig = {},
     skeletonHost,
     loggerLevel = 'warn',

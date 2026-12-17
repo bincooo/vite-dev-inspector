@@ -105,7 +105,7 @@ export default function OrderDrawer({
     <Drawer
       open={open}
       title="销售订单"
-      width={600}
+      size={600}
       // antdv-next 的 resizable 为 fork 特性，antd React Drawer 无此 API。
       onClose={onClose}
       footer={

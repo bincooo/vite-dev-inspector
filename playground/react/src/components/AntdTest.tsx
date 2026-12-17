@@ -217,10 +217,10 @@ export default function AntdTest() {
               提示信息 <span>Alert</span>
             </h3>
             <div className="sample-alerts">
-              <Alert message="操作成功" type="success" showIcon />
-              <Alert message="提示信息" type="info" showIcon />
-              <Alert message="请注意" type="warning" showIcon />
-              <Alert message="发生错误" type="error" showIcon />
+              <Alert title="操作成功" type="success" showIcon />
+              <Alert title="提示信息" type="info" showIcon />
+              <Alert title="请注意" type="warning" showIcon />
+              <Alert title="发生错误" type="error" showIcon />
             </div>
           </section>
         )}

@@ -1,20 +1,20 @@
-import type { InspectorPlatform } from '@vite-dev-inspector/shared/source-ref';
+import type { InspectorPlatform } from '@vdi/shared/source-ref';
 import path from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
 import type {
   ComponentConfig,
   ComponentConfigEntry,
   McpServerOptions,
-} from '@vite-dev-inspector/shared';
+} from '@vdi/shared';
 import MagicString from 'magic-string';
 import {
   resolveProjectRootIndex,
   setCdnBuilder,
   toPosixRelative,
-} from '@vite-dev-inspector/shared/node';
+} from '@vdi/shared/node';
 import { buildCfgJson, buildExpandScripts, splitPlugins } from './config';
 import { createScanStore } from './scan';
-import { DEFAULT_OPTIONS, type DevInspectorOptions } from './options';
+import { DEFAULT_OPTIONS, type InspectorOptions } from './options';
 import {
   buildDiskLineMap,
   getDiskTemplate,
@@ -59,7 +59,7 @@ interface PluginAdapter {
 }
 
 export function createInspectorPlugin(
-  opts: DevInspectorOptions,
+  opts: InspectorOptions,
   adapter: PluginAdapter,
 ): Plugin {
   const options = { ...DEFAULT_OPTIONS, ...opts };

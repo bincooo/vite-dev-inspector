@@ -1,11 +1,11 @@
 export const usageCode = String.raw`// vite.config.ts
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import viteDevInspector from '@vite-dev-inspector/core'
+import inspector from '@vdi/vue'
 
 export default defineConfig({
   plugins: [
-    viteDevInspector({
+    inspector({
       enabled: true,
       exclude: [/node_modules/, /\.d\.ts$/],
       attrName: 'data-source-file',
@@ -18,10 +18,10 @@ export default defineConfig({
 })`;
 
 export const installCode = `# pnpm (推荐)
-pnpm add -D @vite-dev-inspector/core
+pnpm add -D @vdi/vue
 
 # npm
-npm install -D @vite-dev-inspector/core
+npm install -D @vdi/vue
 
 # yarn
-yarn add -D @vite-dev-inspector/core`;
+yarn add -D @vdi/vue`;

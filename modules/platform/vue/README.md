@@ -1,4 +1,4 @@
-# @vite-dev-inspector/core
+# @vdi/core
 
 基于 AST 的 Vue 编译插件 — 在开发模式下为每个 DOM 元素注入源码文件信息，支持悬停高亮、右键跳转编辑器和可视化编辑。
 
@@ -13,7 +13,7 @@
 ## 安装
 
 ```bash
-pnpm add -D @vite-dev-inspector/core
+pnpm add -D @vdi/core
 ```
 
 ## 使用
@@ -22,29 +22,31 @@ pnpm add -D @vite-dev-inspector/core
 // vite.config.ts
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import viteDevInspector from '@vite-dev-inspector/core';
+import inspector from '@vdi/vue';
 
 export default defineConfig({
-  plugins: [viteDevInspector(), vue()],
+  plugins: [inspector(), vue()],
 });
 ```
 
 ## 配置选项
 
-| 选项                | 默认值                                           | 说明                                                                   |
-| ------------------- | ------------------------------------------------ | ---------------------------------------------------------------------- |
-| `enabled`           | `true`                                           | 仅 Vite 开发模式生效                                                   |
-| `exclude`           | `[/node_modules/, /\.d\.ts$/]`                   | 跳过匹配的文件                                                         |
-| `projectRoots`      | `[config.root]`                                  | 支持绝对路径或相对 Vite 根的路径，按声明顺序匹配                       |
-| `attrName`          | `'data-source-file'`                             | 源码位置属性名                                                         |
-| `wrapComponents`    | `[]`                                             | 用 `display:contents` 的 span 包裹不透传属性的组件，支持 `*`           |
-| `portalComponents`  | `[]`                                             | Teleport 组件通过 class 携带位置，优先于 `wrapComponents`              |
-| `editor`            | `'vscode'`                                       | 支持 `vscode`、`webstorm`、`atom` 或 `sublime`                         |
-| `shortcut`          | `{ altKey: true, shiftKey: true, code: 'KeyI' }` | 审查开关快捷键                                                         |
-| `toggleBtn`         | `true`                                           | 显示右下角的猫咪按钮                                                   |
-| `plugins`           | `[]`                                             | 插件列表：物料工厂（`antdv()` 等）、自定义插件工厂或模块路径，按序注入 |
-| `expressionPlugins` | `[]`                                             | 模板表达式解析选项，如 `['typescript']`                                |
-| `expandCdn`         | 未指定                                           | 接收包名和版本，同步返回扩展脚本的完整 URL                             |
+| 选项                | 默认值                                           | 说明                                                                                         |
+| ------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `enabled`           | `true`                                           | 仅 Vite 开发模式生效                                                                         |
+| `exclude`           | `[/node_modules/, /\.d\.ts$/]`                   | 跳过匹配的文件                                                                               |
+| `projectRoots`      | `[config.root]`                                  | 支持绝对路径或相对 Vite 根的路径，按声明顺序匹配                                             |
+| `attrName`          | `'data-source-file'`                             | 源码位置属性名                                                                               |
+| `wrapComponents`    | `[]`                                             | 用 `display:contents` 的 span 包裹不透传属性的组件，支持 `*`                                 |
+| `portalComponents`  | `[]`                                             | Teleport 组件通过 class 携带位置，优先于 `wrapComponents`                                    |
+| `editor`            | `'vscode'`                                       | 支持 `vscode`、`webstorm`、`atom` 或 `sublime`                                               |
+| `shortcut`          | `{ altKey: true, shiftKey: true, code: 'KeyI' }` | 审查开关快捷键                                                                               |
+| `toggleBtn`         | `true`                                           | 显示右下角的猫咪按钮                                                                         |
+| `componentPanel`    | `true`                                           | 进入审查时默认勾选显示物料（组件）面板；关闭后仍可从菜单打开                                 |
+| `propPanel`         | `true`                                           | 进入审查时默认勾选显示属性面板；关闭后选中元素不回显，菜单仍可打开                           |
+| `plugins`           | `[]`                                             | 插件列表：物料工厂（`antdv()` 等，可传 `hump` 控制导包）、自定义插件工厂或模块路径，按序注入 |
+| `expressionPlugins` | `[]`                                             | 模板表达式解析选项，如 `['typescript']`                                                      |
+| `expandCdn`         | 未指定                                           | 接收包名和版本，同步返回扩展脚本的完整 URL                                                   |
 
 ## 工作原理
 

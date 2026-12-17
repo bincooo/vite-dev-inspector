@@ -1,14 +1,14 @@
 // 首个运行时依赖必须是预热模块，避免 uni 的 Vue 3.4 编译链影响审查用的 3.5 编译器。
 import { compiler } from './priming';
 import type { Plugin } from 'vite';
-import { createDevServer } from '@vite-dev-inspector/client';
-import { createInspectorPlugin } from '@vite-dev-inspector/client';
-import type { UniDevInspectorOptions } from './options';
+import { createDevServer } from '@vdi/client';
+import { createInspectorPlugin } from '@vdi/client';
+import type { UniInspectorOptions } from './options';
 import { resolvePlatform, isBrowserPlatform } from './platform';
 import { resolvePhoneShell, buildPhoneShellScript } from './phone-shell';
 
 /** uni-app 仅在浏览器平台注入 overlay。手机外壳应先于 overlay 加载。 */
-export function uniDevInspector(opts: UniDevInspectorOptions = {}): Plugin {
+export function inspector(opts: UniInspectorOptions = {}): Plugin {
   const { phoneShell, platform, ...options } = opts;
   const shell = resolvePhoneShell(phoneShell);
   return createInspectorPlugin(options, {
@@ -34,4 +34,4 @@ export function uniDevInspector(opts: UniDevInspectorOptions = {}): Plugin {
   });
 }
 
-export default uniDevInspector;
+export default inspector;

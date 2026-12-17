@@ -26,11 +26,14 @@ const App = () => (
   />
 );
 `;
-function position(s: string, token: string): [number, number] {
+function position(s: string, token: string) {
   const offset = s.indexOf(token);
   if (offset < 0) throw new Error('missing token');
   const prefix = s.slice(0, offset);
-  return [prefix.split('\n').length, offset - prefix.lastIndexOf('\n') - 1];
+  return {
+    line: prefix.split('\n').length,
+    col: offset - prefix.lastIndexOf('\n') - 1,
+  };
 }
 function check(output: string | null, file = 'App.tsx') {
   expect(output).not.toBeNull();
@@ -47,7 +50,11 @@ function check(output: string | null, file = 'App.tsx') {
 describe('JSX 属性表达式中的物料编辑', () => {
   it('复制 extra 表达式中的完整链接并使用 Fragment 包裹', () => {
     const out = check(
-      duplicateJsxElement(source, 'App.tsx', ...position(source, '<a href=')),
+      duplicateJsxElement({
+        source,
+        file: 'App.tsx',
+        ...position(source, '<a href='),
+      }),
     );
     expect(out).toContain('extra={\n      <><a');
     expect(out.match(/href="https:\/\/example\.com"/g)).toHaveLength(2);
@@ -61,9 +68,7 @@ describe('JSX 属性表达式中的物料编辑', () => {
     '在属性表达式的链接 %s 插入并正确合并 import',
     (direction) => {
       const result = insertJsxComponent(
-        source,
-        'App.tsx',
-        ...position(source, '<a href='),
+        { source, file: 'App.tsx', ...position(source, '<a href=') },
         'QRCode',
         direction,
         '<QRCode value="x" />',
@@ -85,9 +90,7 @@ describe('JSX 属性表达式中的物料编辑', () => {
     const input = 'const App = () => <Card extra={visible && <Button />} />;';
     const out = check(
       insertJsxComponent(
-        input,
-        'App.jsx',
-        ...position(input, '<Button'),
+        { source: input, file: 'App.jsx', ...position(input, '<Button') },
         'Tag',
         'after',
       ),
@@ -97,9 +100,7 @@ describe('JSX 属性表达式中的物料编辑', () => {
     const existing = 'const App = () => <Card extra={<><Button /></>} />;';
     const output = check(
       insertJsxComponent(
-        existing,
-        'App.tsx',
-        ...position(existing, '<Button'),
+        { source: existing, file: 'App.tsx', ...position(existing, '<Button') },
         'Tag',
         'before',
       ),
@@ -111,9 +112,7 @@ describe('JSX 属性表达式中的物料编辑', () => {
     expect(
       check(
         insertJsxComponent(
-          input,
-          'App.tsx',
-          ...position(input, '<B'),
+          { source: input, file: 'App.tsx', ...position(input, '<B') },
           'C',
           'before',
         ),
@@ -122,9 +121,7 @@ describe('JSX 属性表达式中的物料编辑', () => {
     expect(
       check(
         insertJsxComponent(
-          input,
-          'App.tsx',
-          ...position(input, '<A'),
+          { source: input, file: 'App.tsx', ...position(input, '<A') },
           'C',
           'after',
         ),
@@ -135,19 +132,19 @@ describe('JSX 属性表达式中的物料编辑', () => {
     const input = 'const App = () => <div />;';
     expect(
       insertJsxComponent(
-        input,
-        'App.tsx',
-        ...position(input, '<div'),
+        { source: input, file: 'App.tsx', ...position(input, '<div') },
         'A',
         'before',
       ),
     ).toBeNull();
     expect(
       insertJsxComponent(
-        'const App = () => <div><A /></div>;',
-        'App.tsx',
-        1,
-        23,
+        {
+          source: 'const App = () => <div><A /></div>;',
+          file: 'App.tsx',
+          line: 1,
+          col: 23,
+        },
         'A',
         'after',
         '<Broken',

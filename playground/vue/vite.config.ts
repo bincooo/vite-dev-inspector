@@ -1,13 +1,13 @@
 /** PC 示例：在仓库根运行 pnpm build:packages，再运行 pnpm dev:vue。 */
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
-import vueDevInspector from '@vite-dev-inspector/vue';
-import antdv from '@vite-dev-inspector/antdv';
+import inspector from '@vdi/vue';
+import antdv from '@vdi/antdv';
 
 export default defineConfig({
   plugins: [
-    // ⚠️ viteDevInspector 必须放在 vue() 之前
-    vueDevInspector({
+    // ⚠️ inspector 必须放在 vue() 之前
+    inspector({
       // 自定义扩展脚本的 CDN 地址
       // expandCdn: (pkg: string, version: string) => {
       //   return `https://cdn.jsdelivr.net/npm/${pkg}@${version}/dist/expand.iife.js`

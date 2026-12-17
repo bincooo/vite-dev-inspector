@@ -36,7 +36,10 @@ it.each([
       direction: 'after',
     },
   };
-  expect(editorRoutes['/moveElement'](request)).toEqual({ success: true, changed: true });
+  expect(editorRoutes['/moveElement'](request)).toEqual({
+    success: true,
+    changed: true,
+  });
   const result = fs.readFileSync(path.join(root, file), 'utf8');
   expect(result.indexOf(b)).toBeLessThan(result.indexOf(a));
   request.body.target.file = 'r0:Other.tsx:1:0';

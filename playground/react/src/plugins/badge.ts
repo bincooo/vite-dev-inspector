@@ -1,4 +1,4 @@
-import type { PluginFactoryCtx } from '@vite-dev-inspector/client';
+import type { PluginFactoryCtx } from '@vdi/client';
 
 /**
  * 示例插件：画布左下角挂一个非交互徽标。

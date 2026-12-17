@@ -22,7 +22,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it('没有配置物料时显示空态；连续关闭、重开不会遗留抽屉或遮罩', () => {
+it('没有配置物料时显示空态；连续关闭、重开不会遗留面板或遮罩', () => {
   vi.useFakeTimers();
   for (let n = 0; n < 2; n++) {
     openComponentPanel();
@@ -31,13 +31,13 @@ it('没有配置物料时显示空态；连续关闭、重开不会遗留抽屉�
   }
   vi.advanceTimersByTime(201);
   expect(
-    document.querySelectorAll('.__vdi-drawer, .__vdi-backdrop'),
+    document.querySelectorAll('.__vdi-panel, .__vdi-backdrop'),
   ).toHaveLength(0);
 });
 
-it('切换物料不修改源目录；搜索和同级插入使用当前 tab 的原始模板和导入', () => {
+it('切换物料不修改源目录、保留搜索词；搜索和同级插入使用当前 tab 的原始模板和导入', () => {
   const calls = mockApi();
-  const entries = ['DatePicker', 'u-input'].map((tag) => ({
+  const entries = ['DatePicker', 'u-picker'].map((tag) => ({
     name: tag,
     groups: [
       {
@@ -57,20 +57,22 @@ it('切换物料不修改源目录；搜索和同级插入使用当前 tab 的�
   state.componentEntries = entries;
   state.selectedElement = target();
   openComponentPanel('before');
-  const drawer = state.componentPanel!;
-  const tabs = drawer.querySelectorAll<HTMLElement>('.__vdi-drawer-tab');
-  const search = drawer.querySelector('input')!;
-  const tag = () => drawer.querySelector('.__vdi-drawer-item-tag')?.textContent;
+  const panel = state.componentPanel!;
+  const tabs = panel.querySelectorAll<HTMLElement>('.__vdi-panel-tab');
+  const search = panel.querySelector('input')!;
+  const tag = () => panel.querySelector('.__vdi-panel-item-tag')?.textContent;
   search.value = 'picker';
   search.dispatchEvent(new Event('input'));
   expect(tag()).toBe('DatePicker');
   tabs[1].click();
-  expect(search.value).toBe('');
-  expect(tag()).toBe('u-input');
+  // 搜索词不随分组切换重置：新分组继续按同一关键词过滤。
+  expect(search.value).toBe('picker');
+  expect(tag()).toBe('u-picker');
   tabs[0].click();
+  expect(search.value).toBe('picker');
   expect(tag()).toBe('DatePicker');
   expect(JSON.stringify(entries)).toBe(before);
-  drawer.querySelector<HTMLElement>('.__vdi-drawer-item')!.click();
+  panel.querySelector<HTMLElement>('.__vdi-panel-item')!.click();
   expect(calls[0]).toEqual([
     '/insertComponent',
     {
@@ -119,15 +121,15 @@ it('重复点选属性只添加一次；多次改名后控件和切换按钮保�
   panel.querySelector<HTMLButtonElement>('.__vdi-attr-btn')!.click();
   for (let n = 0; n < 2; n++)
     state
-      .attrPanel!.querySelector<HTMLElement>('.__vdi-attr-drawer-item')!
+      .attrPanel!.querySelector<HTMLElement>('.__vdi-attr-panel-item')!
       .click();
   expect(state.panelData.entries).toEqual([{ key: 'type', value: 'primary' }]);
   // danger 仍可用：属性按钮保持启用。
   const attrBtn = panel.querySelector<HTMLButtonElement>('.__vdi-attr-btn')!;
   expect(attrBtn.disabled).toBe(false);
-  // 添加剩余属性后无可用组件属性：属性按钮禁用，抽屉不可打开。
+  // 添加剩余属性后无可用组件属性：属性按钮禁用，面板不可打开。
   state
-    .attrPanel!.querySelectorAll<HTMLElement>('.__vdi-attr-drawer-item')[1]
+    .attrPanel!.querySelectorAll<HTMLElement>('.__vdi-attr-panel-item')[1]
     .click();
   expect(state.panelData.entries).toHaveLength(2);
   expect(attrBtn.disabled).toBe(true);
@@ -207,7 +209,7 @@ it('JSX 表达式控件显示内层内容并携带表达式标记保存，新增
   input.dispatchEvent(new Event('input', { bubbles: true }));
   panel.querySelector<HTMLButtonElement>('.__vdi-attr-btn')!.click();
   state
-    .attrPanel!.querySelector<HTMLElement>('.__vdi-attr-drawer-item')!
+    .attrPanel!.querySelector<HTMLElement>('.__vdi-attr-panel-item')!
     .click();
   expect(state.panelData.entries).toEqual([
     { key: 'onClick', value: 'nextHandler', jsxExpression: true },

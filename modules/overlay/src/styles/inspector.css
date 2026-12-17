@@ -46,7 +46,7 @@
 /* 插件底座：left/right/center 常驻图层（空态零尺寸，内容 pointer-events 自管）。 */
 .__vdi-plugin-layer {
   position: fixed;
-  top: 60px;
+  top: var(--vdi-top-offset);
   bottom: 0;
   z-index: 9991;
   display: none;
@@ -248,13 +248,13 @@ body.__vdi-dragging * {
 
 /* 审查区 iframe：两侧面板让位，页面在其中自滚动，滚动条留在审查区自身
    右缘（不再压在属性面板右侧）；z 低于顶栏与双栏，高于宿主内容。
-   顶栏 36 + 路径条 24：顶边与高度按 60px 让位。 */
+   顶栏 36 + 路径条 28：顶边与高度按 --vdi-top-offset 让位。 */
 .__vdi-review-frame {
   position: fixed;
-  top: 60px;
+  top: var(--vdi-top-offset);
   left: 0;
   width: 100%;
-  height: calc(100% - 60px);
+  height: calc(100% - var(--vdi-top-offset));
   z-index: 9990;
   display: block;
   box-sizing: border-box;

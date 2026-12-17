@@ -49,7 +49,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it('打开底部子节点抽屉，剥离公共缩进后保存时还原缩进', async () => {
+it('打开底部子节点面板，剥离公共缩进后保存时还原缩进', async () => {
   const { editor, views } = stubMonaco();
   const calls = mockApi((path) =>
     path === '/getChildText'
@@ -58,9 +58,9 @@ it('打开底部子节点抽屉，剥离公共缩进后保存时还原缩进', a
   );
   openChildPanel(target());
   await flush();
-  const drawer = state.childPanel!;
-  expect(drawer.classList.contains('__vdi-child-drawer')).toBe(true);
-  expect(drawer.querySelector('.__vdi-code-block-title')?.textContent).toBe(
+  const panel = state.childPanel!;
+  expect(panel.classList.contains('__vdi-child-panel')).toBe(true);
+  expect(panel.querySelector('.__vdi-code-block-title')?.textContent).toBe(
     '子节点',
   );
   expect(calls[0]).toEqual([
@@ -71,11 +71,11 @@ it('打开底部子节点抽屉，剥离公共缩进后保存时还原缩进', a
     '\n<span/>\n文本\n',
     'html',
   );
-  expect(drawer.querySelector('.__vdi-code-block-hint')?.textContent).toContain(
+  expect(panel.querySelector('.__vdi-code-block-hint')?.textContent).toContain(
     '对应元素子节点源码',
   );
   views[0].setValue('<p>新值</p>\n');
-  drawer.querySelector<HTMLButtonElement>('.__vdi-code-save-btn')!.click();
+  panel.querySelector<HTMLButtonElement>('.__vdi-code-save-btn')!.click();
   await flush();
   await flush();
   expect(calls[1]).toEqual([
@@ -88,7 +88,7 @@ it('打开底部子节点抽屉，剥离公共缩进后保存时还原缩进', a
     },
   ]);
   expect(state.childPanel).not.toBeNull();
-  expect(drawer.querySelector('.__vdi-code-block-hint')?.textContent).toContain(
+  expect(panel.querySelector('.__vdi-code-block-hint')?.textContent).toContain(
     '已保存',
   );
 });
@@ -100,12 +100,12 @@ it('无子节点源码时提示可新增，保存内容不额外补缩进', asyn
   );
   openChildPanel(target());
   await flush();
-  const drawer = state.childPanel!;
-  expect(drawer.querySelector('.__vdi-code-block-hint')?.textContent).toBe(
+  const panel = state.childPanel!;
+  expect(panel.querySelector('.__vdi-code-block-hint')?.textContent).toBe(
     '该元素无子节点源码（可输入后保存新增）',
   );
   views[0].setValue('<b>新增</b>');
-  drawer.querySelector<HTMLButtonElement>('.__vdi-code-save-btn')!.click();
+  panel.querySelector<HTMLButtonElement>('.__vdi-code-save-btn')!.click();
   await flush();
   await flush();
   expect(calls[1]).toEqual([
@@ -119,22 +119,22 @@ it('无子节点源码时提示可新增，保存内容不额外补缩进', asyn
   ]);
 });
 
-it('取消按钮关闭抽屉，模型与视图各释放一次', async () => {
+it('取消按钮关闭面板，模型与视图各释放一次', async () => {
   const { models, views } = stubMonaco();
   mockApi((path) =>
     path === '/getChildText' ? { content: '文本' } : { success: true },
   );
   openChildPanel(target());
   await flush();
-  const drawer = state.childPanel!;
-  drawer.querySelector<HTMLButtonElement>('.__vdi-code-cancel-btn')!.click();
+  const panel = state.childPanel!;
+  panel.querySelector<HTMLButtonElement>('.__vdi-code-cancel-btn')!.click();
   expect(state.childPanel).toBeNull();
   expect(document.querySelector('.__vdi-child-backdrop')).toBeNull();
   expect(models[0].dispose).toHaveBeenCalledTimes(1);
   expect(views[0].dispose).toHaveBeenCalledTimes(1);
 });
 
-it('默认带蒙版遮挡其他位置，点蒙版即关闭抽屉', async () => {
+it('默认带蒙版遮挡其他位置，点蒙版即关闭面板', async () => {
   stubMonaco();
   mockApi((path) =>
     path === '/getChildText' ? { content: 'x' } : { success: true },
@@ -143,39 +143,37 @@ it('默认带蒙版遮挡其他位置，点蒙版即关闭抽屉', async () => {
   await flush();
   const mask = document.querySelector<HTMLElement>('.__vdi-child-backdrop')!;
   expect(mask).not.toBeNull();
-  // 蒙版在抽屉之前插入，铺满视口的样式见 styles/child-panel.css。
+  // 蒙版在面板之前插入，铺满视口的样式见 styles/child-panel.css。
   expect(mask.nextElementSibling).toBe(state.childPanel);
   mask.click();
   expect(state.childPanel).toBeNull();
   expect(document.querySelector('.__vdi-child-backdrop')).toBeNull();
 });
 
-it('右上角最大化切换底部抽屉高度与图标', async () => {
+it('右上角最大化切换底部面板高度与图标', async () => {
   stubMonaco();
   mockApi((path) =>
     path === '/getChildText' ? { content: 'x' } : { success: true },
   );
   openChildPanel(target());
   await flush();
-  const drawer = state.childPanel!;
-  const maximize = drawer.querySelector<HTMLButtonElement>(
+  const panel = state.childPanel!;
+  const maximize = panel.querySelector<HTMLButtonElement>(
     '.__vdi-maximize-btn',
   )!;
-  expect(drawer.style.height).toBe('min(320px, 40dvh)');
+  expect(panel.style.height).toBe('min(320px, 40dvh)');
   expect(maximize.title).toBe('最大化');
   maximize.click();
-  expect(drawer.classList.contains('__vdi-child-drawer--maximized')).toBe(true);
-  expect(drawer.style.height).toBe('calc(100dvh - 36px)');
+  expect(panel.classList.contains('__vdi-child-panel--maximized')).toBe(true);
+  expect(panel.style.height).toBe('calc(100dvh - 36px)');
   expect(maximize.title).toBe('还原');
   maximize.click();
-  expect(drawer.classList.contains('__vdi-child-drawer--maximized')).toBe(
-    false,
-  );
-  expect(drawer.style.height).toBe('min(320px, 40dvh)');
+  expect(panel.classList.contains('__vdi-child-panel--maximized')).toBe(false);
+  expect(panel.style.height).toBe('min(320px, 40dvh)');
   expect(maximize.title).toBe('最大化');
 });
 
-it('子节点抽屉与代码抽屉互斥：打开子节点会关闭已打开的代码抽屉', async () => {
+it('子节点面板与代码面板互斥：打开子节点会关闭已打开的代码面板', async () => {
   const { editor } = stubMonaco();
   mockApi((path) =>
     path === '/getBlock'
@@ -214,12 +212,12 @@ it('暗色标题栏右侧带关闭图标，点击后连同蒙版一起关闭', a
   );
   openChildPanel(target());
   await flush();
-  const drawer = state.childPanel!;
-  const header = drawer.querySelector<HTMLElement>('.__vdi-code-block-header')!;
+  const panel = state.childPanel!;
+  const header = panel.querySelector<HTMLElement>('.__vdi-code-block-header')!;
   expect(header.querySelector('.__vdi-code-block-title')?.textContent).toBe(
     '子节点',
   );
-  const actions = header.querySelector('.__vdi-child-drawer-actions')!;
+  const actions = header.querySelector('.__vdi-child-panel-actions')!;
   expect(actions).not.toBeNull();
   // 最大化与关闭并排在标题栏右侧。
   expect(

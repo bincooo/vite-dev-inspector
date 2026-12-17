@@ -1,4 +1,4 @@
-import { parseSourceRef } from '@vite-dev-inspector/shared/source-ref';
+import { parseSourceRef } from '@vdi/shared/source-ref';
 import { state } from './state';
 import { sameComponentTag } from './panel/attributes';
 

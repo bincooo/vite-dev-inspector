@@ -6,8 +6,8 @@
   background: rgb(0 0 0 / 36%);
 }
 
-/* 子节点编辑抽屉：停靠审查区底部，左右贴齐画布让位几何（与插件图层一致）。 */
-.__vdi-child-drawer {
+/* 子节点编辑面板：停靠审查区底部，左右贴齐画布让位几何（与插件图层一致）。 */
+.__vdi-child-panel {
   position: fixed;
   left: var(--vdi-canvas-left, 0px);
   right: var(--vdi-canvas-right, 0px);
@@ -22,14 +22,14 @@
   transition: transform 0.18s ease-out;
 }
 
-.__vdi-child-drawer > .__vdi-code-block {
+.__vdi-child-panel > .__vdi-code-block {
   flex: 1 1 auto;
   gap: 0;
   padding: 0;
 }
 
 /* 顶部暗色标题栏：与其余面板的深色页头一致。 */
-.__vdi-child-drawer .__vdi-code-block-header {
+.__vdi-child-panel .__vdi-code-block-header {
   flex: none;
   padding: var(--vdi-space-sm) var(--vdi-pad);
   border-bottom: 1px solid var(--vdi-line);
@@ -37,35 +37,35 @@
   color: var(--vdi-on-dark);
 }
 
-.__vdi-child-drawer .__vdi-code-block-title {
+.__vdi-child-panel .__vdi-code-block-title {
   color: var(--vdi-on-dark);
 }
 
 /* 标题栏右侧：最大化 + 关闭。 */
-.__vdi-child-drawer-actions {
+.__vdi-child-panel-actions {
   display: flex;
   align-items: center;
   gap: var(--vdi-space-sm);
 }
 
 /* 深色页头上的最大化按钮：默认样式把底色设成同色，悬停时改用提亮描边。 */
-.__vdi-child-drawer .__vdi-maximize-btn:hover {
+.__vdi-child-panel .__vdi-maximize-btn:hover {
   color: var(--vdi-on-dark);
   background: rgb(255 255 255 / 16%);
 }
 
-.__vdi-child-drawer .__vdi-code-editor {
+.__vdi-child-panel .__vdi-code-editor {
   margin: var(--vdi-space-sm) var(--vdi-pad);
   border: 1px solid var(--vdi-line);
 }
 
-.__vdi-child-drawer .__vdi-code-block-actions {
+.__vdi-child-panel .__vdi-code-block-actions {
   flex: none;
   padding: var(--vdi-space-sm) var(--vdi-pad);
   border-top: 1px solid var(--vdi-line);
   background: var(--vdi-soft);
 }
 
-.__vdi-child-drawer .__vdi-code-block-hint {
+.__vdi-child-panel .__vdi-code-block-hint {
   font-size: var(--vdi-font-size);
 }

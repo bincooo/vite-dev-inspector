@@ -8,7 +8,7 @@
  * 未启动引擎时（如只调用 createUI 的测试）退化为本地 Map，保证
  * control.ts 这类纯函数消费者始终能拿到内置 setter。
  */
-import type { Engine } from '@vite-dev-inspector/runtime';
+import type { Engine } from '@vdi/runtime';
 import type { SetterDef } from './types';
 import { textSetter } from './text-setter';
 import { codeSetter } from './code-setter';

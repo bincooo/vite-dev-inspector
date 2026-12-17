@@ -2,7 +2,7 @@
  * 组件面板配置类型（共享给 core 与 overlay）。
  *
  * 每个组件扩展包导出一个工厂函数，返回 ComponentConfigEntry。
- * 多个 entry 通过 viteDevInspector({ plugins: [...] }) 注入，
+ * 多个 entry 通过 inspector({ plugins: [...] }) 注入，
  * 在 dev 模式下被序列化到 window.__DEV_INSPECTOR_CFG__.componentEntries，
  * 最终由 overlay 的组件抽屉消费。
  */
@@ -115,5 +115,5 @@ export interface ComponentConfigEntry {
   groups: ComponentGroup[];
 }
 
-/** viteDevInspector 选项 plugins 中物料条目的取值类型 */
+/** inspector 选项 plugins 中物料条目的取值类型 */
 export type ComponentConfig = ComponentConfigEntry[];

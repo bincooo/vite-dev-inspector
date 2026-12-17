@@ -1,11 +1,7 @@
-export {
-  viteDevInspector,
-  viteDevInspector as vueDevInspector,
-  viteDevInspector as default,
-} from './plugin';
+export { inspector, inspector as default } from './plugin';
 export {
   DEFAULT_OPTIONS,
-  type DevInspectorOptions,
+  type InspectorOptions,
   type PluginEntry,
   type PluginFactory,
   type PluginFactoryCtx,
@@ -16,4 +12,4 @@ export {
   loadOverlayScript,
   createScanStore,
   type ScanStore,
-} from '@vite-dev-inspector/client';
+} from '@vdi/client';

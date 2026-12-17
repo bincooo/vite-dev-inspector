@@ -1,7 +1,7 @@
 packages:
   - 'modules/*'
   - 'modules/platform/*'
-  - 'materials/*'
+  - 'material/*'
   - 'playground/*'
 allowBuilds:
   '@parcel/watcher': true

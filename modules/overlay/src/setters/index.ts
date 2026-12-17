@@ -4,7 +4,7 @@
  * 具体实现不再在这里聚合成静态对象，而是由 builtin/setters.ts 的插件
  * 注册进 setters/registry.ts；control.ts 通过 getSetter 按名取用。
  */
-import type { ComponentAttr } from '@vite-dev-inspector/shared';
+import type { ComponentAttr } from '@vdi/shared';
 import type { PropEntry } from '../types';
 import { hasSetter } from './registry';
 

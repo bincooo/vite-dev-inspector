@@ -1,9 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  parseSourceRef,
-  type SourceRef,
-} from '@vite-dev-inspector/shared/source-ref';
+import { parseSourceRef, type SourceRef } from '@vdi/shared/source-ref';
 import { HttpError, readString, type RouteContext } from './request';
 
 export type { SourceRef };

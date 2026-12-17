@@ -3,7 +3,8 @@
  * 具体由 src/builtin/* 插件在 init() 里调用并交给 ctx.track 自动清理；
  * 这里不再直接启动任何东西。
  */
-import { state, clientConfig, syncPageLayout } from './state';
+import { state, clientConfig } from './state';
+import { syncPageLayout } from './layout';
 import { hover, toggle } from './inspector';
 import { redrawSelection } from './selection';
 import { endDrag, redrawDropIndicator } from './events/drag';
@@ -15,7 +16,8 @@ import { contentShell, setShellHandlers } from './shell';
 import { emitInspect } from './extensibility';
 import { pullHistory, requestUndo, requestRedo } from './history';
 import { bootstrap } from './engine/instance';
-import type { Unregister } from '@vite-dev-inspector/runtime';
+import { surfaceRoots } from './panel/registry';
+import type { Unregister } from '@vdi/runtime';
 
 /** 配置驱动的快捷键组合串（供内核 hotkey.bind 使用）。 */
 export function shortcutCombo(): string {
@@ -50,16 +52,10 @@ export function handleEscape() {
 function guardFocus(e: FocusEvent) {
   const target = e.target;
   if (!(target instanceof Node)) return;
-  const guards = [
-    state.propPanel,
-    state.codePanel,
-    state.childPanel,
-    state.componentPanel,
-    state.attrPanel,
-    state.codePopout,
-  ];
-  if (guards.some((element) => element?.contains(target)))
+  // 浮层清单由 panel/registry 统一维护，新增面板无需在这里登记。
+  if (surfaceRoots().some((root) => root.contains(target))) {
     e.stopImmediatePropagation();
+  }
 }
 
 function refreshOverlays() {

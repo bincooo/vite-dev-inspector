@@ -3,7 +3,7 @@ import type {
   PluginConfig,
   PluginContext,
   PluginOptions,
-} from '@vite-dev-inspector/runtime';
+} from '@vdi/runtime';
 
 /** 内置插件名：第三方插件可据此声明依赖或覆盖（override: true）。 */
 export const BUILTIN = {

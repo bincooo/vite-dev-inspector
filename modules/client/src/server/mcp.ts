@@ -1,5 +1,7 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { ComponentConfig } from '@vite-dev-inspector/shared';
+import type { IncomingMessage } from 'node:http';
+import type { ComponentConfig } from '@vdi/shared';
+import { CORS_MCP, readJson, respond as baseRespond } from './http';
+import type { ServerResponse } from 'node:http';
 import type { RouteBody, Routes } from './request';
 
 interface JsonRpcRequest {
@@ -139,27 +141,13 @@ const TOOLS: McpTool[] = [
   { name: 'get_history', description: '读撤销/重做历史', inputSchema: obj() },
 ];
 
+/** MCP 端点复用统一响应，只把放行头换成带鉴权的集合。 */
+function respond(res: ServerResponse, status: number, data?: unknown): void {
+  baseRespond(res, status, data, CORS_MCP);
+}
+
 function toolToRoute(name: string): string {
   return `/${name.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}`;
-}
-
-function respond(res: ServerResponse, status: number, data?: unknown): void {
-  if (data !== undefined) res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'Content-Type, X-Vdi-Uuid, Authorization',
-  );
-  res.writeHead(status);
-  res.end(data === undefined ? undefined : JSON.stringify(data));
-}
-
-async function parseBody(req: IncomingMessage): Promise<JsonRpcRequest> {
-  let json = '';
-  req.setEncoding('utf8');
-  for await (const chunk of req) json += chunk;
-  return JSON.parse(json || '{}');
 }
 
 function rpcResult(id: JsonRpcRequest['id'], result: unknown) {
@@ -187,7 +175,7 @@ export function createMcpMiddleware(
     void (async () => {
       let message: JsonRpcRequest;
       try {
-        message = await parseBody(req);
+        message = await readJson<JsonRpcRequest>(req, {} as JsonRpcRequest);
       } catch {
         return respond(res, 400, rpcError(null, -32700, 'parse error'));
       }
@@ -205,7 +193,7 @@ export function createMcpMiddleware(
                   ? params.protocolVersion
                   : '2025-03-26',
               capabilities: { tools: {} },
-              serverInfo: { name: 'vite-dev-inspector', version: '1.0.0' },
+              serverInfo: { name: 'vite-dev-inspector', version: '0.0.1' },
             }),
           );
         if (method === 'ping') return respond(res, 200, rpcResult(id, {}));

@@ -9,7 +9,7 @@
   background: var(--vdi-surface);
   border: 1px solid var(--vdi-line-strong);
 }
-/* 输入器与抽屉搜索框同规格：13px 字号、28px 高的模式钮。 */
+/* 输入器与面板搜索框同规格：13px 字号、28px 高的模式钮。 */
 .__vdi-prop-input {
   font: 13px/1.5 var(--vdi-mono);
 }
@@ -72,8 +72,8 @@
 
 :is(
   .__vdi-prop-input,
-  .__vdi-drawer-search-input,
-  .__vdi-attr-drawer-search-input
+  .__vdi-panel-search-input,
+  .__vdi-attr-panel-search-input
 )::placeholder {
   color: var(--vdi-weak);
   opacity: 1;
@@ -82,8 +82,8 @@
 :is(
     .__vdi-prop-input,
     .__vdi-prop-select,
-    .__vdi-drawer-search-input,
-    .__vdi-attr-drawer-search-input
+    .__vdi-panel-search-input,
+    .__vdi-attr-panel-search-input
   ):enabled:hover {
   border-color: var(--vdi-weak);
 }
@@ -91,8 +91,8 @@
 :is(
     .__vdi-prop-input,
     .__vdi-prop-select,
-    .__vdi-drawer-search-input,
-    .__vdi-attr-drawer-search-input
+    .__vdi-panel-search-input,
+    .__vdi-attr-panel-search-input
   ):enabled:focus {
   /* 焦点：边框加深至炭黑，外侧一圈浅灰细线，柔和但清晰。 */
   border-color: var(--vdi-ink);

@@ -1,7 +1,7 @@
-export { uniDevInspector, uniDevInspector as default } from './plugin';
-export type { UniDevInspectorOptions } from './options';
+export { inspector, inspector as default } from './plugin';
+export type { UniInspectorOptions } from './options';
 export {
   DEFAULT_OPTIONS,
-  type DevInspectorOptions,
+  type InspectorOptions,
   createInspectorTransform,
-} from '@vite-dev-inspector/client';
+} from '@vdi/client';

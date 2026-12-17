@@ -1,6 +1,6 @@
 {
-  "name": "@vite-dev-inspector/uni",
-  "version": "0.1.0",
+  "name": "@vdi/uni",
+  "version": "0.0.1",
   "private": false,
   "type": "module",
   "main": "./dist/index.js",
@@ -28,9 +28,9 @@
   },
   "devDependencies": {
     "@types/node": "^22.19.17",
-    "@vite-dev-inspector/client": "workspace:*",
-    "@vite-dev-inspector/overlay": "workspace:*",
-    "@vite-dev-inspector/shared": "workspace:*",
+    "@vdi/client": "workspace:*",
+    "@vdi/overlay": "workspace:*",
+    "@vdi/shared": "workspace:*",
     "tsup": "^8.5.1",
     "typescript": "5.9.3"
   }

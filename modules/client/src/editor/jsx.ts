@@ -11,9 +11,22 @@
  */
 import { createRequire } from 'node:module';
 import MagicString from 'magic-string';
-import type { ChildTextData, PropEntry } from '@vite-dev-inspector/shared';
+import type { ChildTextData, PropEntry } from '@vdi/shared';
 import { planImports } from '../imports';
 import type { ElementProps } from './props';
+import { eolOf, indentAt, lineSpan, lineStartOf } from './text';
+import type { EditTarget, Point } from './target';
+
+/**
+ * 常用 TS 节点类型的短别名：typescript 只在 JSX 路径按需加载，
+ * 类型位用 `import('typescript')` 的别名，避免逐处写完整路径。
+ */
+type TsNode = import('typescript').Node;
+type TsSourceFile = import('typescript').SourceFile;
+type TsDiagnostic = import('typescript').Diagnostic;
+type TsElement = import('typescript').JsxElement;
+type TsOpening = import('typescript').JsxOpeningElement;
+type TsSelfClosing = import('typescript').JsxSelfClosingElement;
 
 let tsModule: typeof import('typescript') | null = null;
 
@@ -38,17 +51,10 @@ function scriptKindOf(ts: typeof import('typescript'), filePath: string) {
   return ts.ScriptKind.JS;
 }
 
-type JsxTag =
-  | import('typescript').JsxOpeningElement
-  | import('typescript').JsxSelfClosingElement;
+type JsxTag = TsOpening | TsSelfClosing;
 
 /** 将开标签归一化为完整 JSX 元素；自闭合标签本身就是元素。 */
-function jsxElement(
-  tag: JsxTag,
-):
-  | import('typescript').JsxElement
-  | import('typescript').JsxSelfClosingElement
-  | null {
+function jsxElement(tag: JsxTag): TsElement | TsSelfClosing | null {
   const ts = loadTs();
   return ts.isJsxSelfClosingElement(tag)
     ? tag
@@ -58,13 +64,13 @@ function jsxElement(
 }
 
 /** 仅 JSX 元素和 Fragment 的直接子节点可作为兄弟节点安全操作。 */
-function isJsxChild(node: import('typescript').Node): boolean {
+function isJsxChild(node: TsNode): boolean {
   const ts = loadTs();
   return ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent);
 }
 
 /** 元素位于 JSX 花括号表达式内，而非普通的 JSX 父子结构。 */
-function isInJsxExpression(node: import('typescript').Node): boolean {
+function isInJsxExpression(node: TsNode): boolean {
   const ts = loadTs();
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (ts.isJsxExpression(parent)) return !parent.dotDotDotToken;
@@ -93,14 +99,14 @@ function wrapAdjacent(
 
 /** 避免插入或复制引入新的 TSX 语法错误。 */
 function validJsxOutput(
-  original: import('typescript').SourceFile,
+  original: TsSourceFile,
   output: string,
   filePath: string,
 ): string | null {
-  type DiagnosticsSource = import('typescript').SourceFile & {
-    parseDiagnostics: readonly import('typescript').Diagnostic[];
+  type DiagnosticsSource = TsSourceFile & {
+    parseDiagnostics: readonly TsDiagnostic[];
   };
-  const count = (file: import('typescript').SourceFile) =>
+  const count = (file: TsSourceFile) =>
     (file as DiagnosticsSource).parseDiagnostics.length;
   return count(parseSource(output, filePath)) <= count(original)
     ? output
@@ -111,15 +117,11 @@ function validJsxOutput(
  * 按注入坐标（开标签起点，行 1-based、列 0-based）定位 JSX 开标签；
  * 精确未命中时回退到同列区间包含关系（容忍列语义微差）。
  */
-function locate(
-  sf: import('typescript').SourceFile,
-  line: number,
-  col: number,
-): JsxTag | null {
+function locate(sf: TsSourceFile, { line, col }: Point): JsxTag | null {
   const ts = loadTs();
   let fallback: JsxTag | null = null;
   let fallbackStart = -1;
-  const visit = (node: import('typescript').Node): JsxTag | undefined => {
+  const visit = (node: TsNode): JsxTag | undefined => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const start = node.getStart(sf);
       const pos = sf.getLineAndCharacterOfPosition(start);
@@ -139,10 +141,7 @@ function locate(
   return visit(sf) ?? fallback;
 }
 
-function parseSource(
-  source: string,
-  filePath: string,
-): import('typescript').SourceFile {
+function parseSource(source: string, filePath: string): TsSourceFile {
   const ts = loadTs();
   return ts.createSourceFile(
     filePath,
@@ -154,15 +153,10 @@ function parseSource(
 }
 
 /** 读取 JSX 开标签属性；定位失败返回 null。 */
-export function getJsxElementProps(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
-): ElementProps | null {
+export function getJsxElementProps(target: EditTarget): ElementProps | null {
   const ts = loadTs();
-  const sf = parseSource(source, filePath);
-  const node = locate(sf, line, col);
+  const sf = parseSource(target.source, target.file);
+  const node = locate(sf, target);
   if (!node) return null;
   const props: PropEntry[] = [];
   for (const prop of node.attributes.properties) {
@@ -204,8 +198,8 @@ function isObjectLiteral(value: string): boolean {
     ts.ScriptKind.TSX,
   );
   const diagnostics = (
-    sf as import('typescript').SourceFile & {
-      parseDiagnostics: readonly import('typescript').Diagnostic[];
+    sf as TsSourceFile & {
+      parseDiagnostics: readonly TsDiagnostic[];
     }
   ).parseDiagnostics;
   if (diagnostics.length || sf.statements.length !== 1) return false;
@@ -221,14 +215,13 @@ function isObjectLiteral(value: string): boolean {
 
 /** 重建开标签属性区（tagNameEnd → 结束符前）；spread 等 key 原样输出。 */
 export function editJsxElementProps(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
+  target: EditTarget,
   newProps: PropEntry[],
 ): string | null {
+  const { source } = target;
+  const filePath = target.file;
   const sf = parseSource(source, filePath);
-  const node = locate(sf, line, col);
+  const node = locate(sf, target);
   if (!node) return null;
   const ts = loadTs();
   // 已有表达式使用 {fn} 形式时需保持兼容；对象值本身则始终补 JSX 外层。
@@ -281,31 +274,6 @@ export function editJsxElementProps(
   return source.slice(0, start) + attrs + source.slice(closeStart);
 }
 
-/** 目标行行首偏移（before 插入锚点）。 */
-function lineStart(source: string, offset: number): number {
-  const nl = source.lastIndexOf('\n', offset - 1);
-  return nl + 1;
-}
-
-/** 独占一行的节点连同缩进及换行删除；同行节点只移除本身。 */
-function removalRange(
-  source: string,
-  start: number,
-  end: number,
-): [number, number] {
-  const first = lineStart(source, start);
-  const remainder = source.slice(end).match(/^[ \t]*(?:\r?\n|$)/)?.[0];
-  return !source.slice(first, start).trim() && remainder !== undefined
-    ? [first, end + remainder.length]
-    : [start, end];
-}
-
-/** 目标行开标签前的空白缩进。 */
-function indentAt(source: string, offset: number): string {
-  const start = lineStart(source, offset);
-  return source.slice(start, offset).replace(/[^ \t]/g, '');
-}
-
 type MoveDirection = 'before' | 'after' | 'inside';
 
 /**
@@ -314,17 +282,16 @@ type MoveDirection = 'before' | 'after' | 'inside';
  * inside 落在开标签 `>` 之后，自闭合目标转为配对标签。
  */
 export function insertJsxComponent(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
+  target: EditTarget,
   componentTag: string,
   direction: MoveDirection = 'inside',
   snippetOverride?: string,
 ): string | null {
+  const { source } = target;
+  const filePath = target.file;
   const ts = loadTs();
   const sf = parseSource(source, filePath);
-  const node = locate(sf, line, col);
+  const node = locate(sf, target);
   if (!node) return null;
   const snippet = snippetOverride || `<${componentTag} />`;
   const element = jsxElement(node);
@@ -342,8 +309,8 @@ export function insertJsxComponent(
           )
         : null;
     }
-    const prefix = source.slice(lineStart(source, elStart), elStart);
-    const eol = source.includes('\r\n') ? '\r\n' : '\n';
+    const prefix = source.slice(lineStartOf(source, elStart), elStart);
+    const eol = eolOf(source);
     const s = new MagicString(source);
     if (direction === 'before') {
       s.appendLeft(elStart, snippet + (!prefix.trim() ? eol + prefix : ''));
@@ -371,14 +338,10 @@ export function insertJsxComponent(
 }
 
 /** 删除直接位于 JSX 父元素或 Fragment 中的节点，不破坏外围 JS 表达式。 */
-export function deleteJsxElement(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
-): string | null {
-  const sf = parseSource(source, filePath);
-  const tag = locate(sf, line, col);
+export function deleteJsxElement(target: EditTarget): string | null {
+  const { source, line, col } = target;
+  const sf = parseSource(source, target.file);
+  const tag = locate(sf, target);
   if (!tag) return null;
   // 删除不可回退到同行其他节点，防止源码坐标过期时误删。
   const position = sf.getLineAndCharacterOfPosition(tag.getStart(sf));
@@ -387,19 +350,16 @@ export function deleteJsxElement(
   if (!node || !isJsxChild(node)) return null;
   const start = node.getStart(sf);
   const end = node.getEnd();
-  const [removeStart, removeEnd] = removalRange(source, start, end);
+  const [removeStart, removeEnd] = lineSpan(source, start, end);
   return source.slice(0, removeStart) + source.slice(removeEnd);
 }
 
 /** 复制 JSX 节点；表达式内用 Fragment 包裹，组件根节点不直接追加兄弟。 */
-export function duplicateJsxElement(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
-): string | null {
+export function duplicateJsxElement(target: EditTarget): string | null {
+  const { source } = target;
+  const filePath = target.file;
   const sf = parseSource(source, filePath);
-  const tag = locate(sf, line, col);
+  const tag = locate(sf, target);
   if (!tag) return null;
   const node = jsxElement(tag);
   if (!node) return null;
@@ -414,12 +374,9 @@ export function duplicateJsxElement(
         )
       : null;
   }
-  const prefix = source.slice(lineStart(source, start), start);
+  const prefix = source.slice(lineStartOf(source, start), start);
   const lineEnd = /^[ \t]*(?:\r?\n|$)/.test(source.slice(end));
-  const separator =
-    !prefix.trim() && lineEnd
-      ? (source.includes('\r\n') ? '\r\n' : '\n') + prefix
-      : '';
+  const separator = !prefix.trim() && lineEnd ? eolOf(source) + prefix : '';
   return validJsxOutput(
     sf,
     source.slice(0, end) +
@@ -432,21 +389,19 @@ export function duplicateJsxElement(
 
 /** 在同文件内移动 JSX 子节点；不改变表达式结构或用户源码中的字符串内容。 */
 export function moveJsxElement(
-  source: string,
-  filePath: string,
-  srcLine: number,
-  srcCol: number,
-  targetLine: number,
-  targetCol: number,
+  target: EditTarget,
+  to: Point,
   direction: MoveDirection,
 ): string | null {
+  const { source } = target;
+  const filePath = target.file;
   const ts = loadTs();
   const sf = parseSource(source, filePath);
-  const from = locate(sf, srcLine, srcCol);
-  const to = locate(sf, targetLine, targetCol);
-  if (!from || !to) return null;
+  const from = locate(sf, target);
+  const destination = locate(sf, to);
+  if (!from || !destination) return null;
   const sourceNode = jsxElement(from);
-  const targetNode = jsxElement(to);
+  const targetNode = jsxElement(destination);
   if (!sourceNode || !targetNode) return null;
   // 不得删除 return 值、条件表达式或属性中的 JSX，避免破坏包围它的 JS 语法。
   if (
@@ -455,10 +410,8 @@ export function moveJsxElement(
   )
     return null;
   // 不跨 JSX 回调或组件函数移动，避免把节点携带的变量移出原有作用域。
-  const scope = (
-    node: import('typescript').Node,
-  ): import('typescript').Node => {
-    let current: import('typescript').Node = node;
+  const scope = (node: TsNode): TsNode => {
+    let current: TsNode = node;
     while (
       current.parent &&
       !ts.isFunctionLike(current) &&
@@ -476,21 +429,21 @@ export function moveJsxElement(
   // HTML void 元素不能容纳子节点；自定义组件可由自闭合展开。
   if (
     direction === 'inside' &&
-    ts.isJsxSelfClosingElement(to) &&
+    ts.isJsxSelfClosingElement(destination) &&
     /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(
-      to.tagName.getText(sf),
+      destination.tagName.getText(sf),
     )
   )
     return null;
 
   const text = source.slice(start, end);
-  const [removeStart, removeEnd] = removalRange(source, start, end);
+  const [removeStart, removeEnd] = lineSpan(source, start, end);
   const targetPrefix = source.slice(
-    lineStart(source, targetStart),
+    lineStartOf(source, targetStart),
     targetStart,
   );
   const targetIndent = targetPrefix.match(/^[ \t]*/)?.[0] ?? '';
-  const eol = source.includes('\r\n') ? '\r\n' : '\n';
+  const eol = eolOf(source);
   const s = new MagicString(source);
   s.remove(removeStart, removeEnd);
   if (direction === 'before') {
@@ -501,14 +454,14 @@ export function moveJsxElement(
   } else if (direction === 'after') {
     const atLineEnd = /^[ \t]*(?:\r?\n|$)/.test(source.slice(targetEnd));
     s.appendLeft(targetEnd, (atLineEnd ? eol + targetIndent : '') + text);
-  } else if (ts.isJsxSelfClosingElement(to)) {
+  } else if (ts.isJsxSelfClosingElement(destination)) {
     s.overwrite(
-      to.getEnd() - 2,
-      to.getEnd(),
-      `>${text}</${to.tagName.getText(sf)}>`,
+      destination.getEnd() - 2,
+      destination.getEnd(),
+      `>${text}</${destination.tagName.getText(sf)}>`,
     );
   } else {
-    const openEnd = to.getEnd();
+    const openEnd = destination.getEnd();
     const nextChar = source.slice(openEnd, openEnd + 2);
     const inserted =
       nextChar.startsWith('\n') || nextChar === '\r\n'
@@ -539,14 +492,11 @@ export function ensureJsxImports(source: string, statements: string[]): string {
 
 /** JSX 元素子节点源码区间（编辑代码抽屉「子节点」面板）。 */
 function jsxChildRange(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
+  target: EditTarget,
 ): { selfClosing: boolean; tag: string; start: number; end: number } | null {
   const ts = loadTs();
-  const sf = parseSource(source, filePath);
-  const node = locate(sf, line, col);
+  const sf = parseSource(target.source, target.file);
+  const node = locate(sf, target);
   if (!node) return null;
   if (ts.isJsxSelfClosingElement(node)) {
     // end 指向 `/>` 之后；保存展开时覆盖 `/>`。
@@ -570,28 +520,21 @@ function jsxChildRange(
 }
 
 /** 读取 JSX 元素子节点源码；定位失败返回 null。 */
-export function getJsxChildText(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
-): ChildTextData | null {
-  const range = jsxChildRange(source, filePath, line, col);
+export function getJsxChildText(target: EditTarget): ChildTextData | null {
+  const range = jsxChildRange(target);
   if (!range) return null;
   const start = range.start;
   const end = Math.max(start, range.end);
-  return { content: source.slice(start, end), start, end };
+  return { content: target.source.slice(start, end), start, end };
 }
 
 /** 整体替换 JSX 元素子节点；自闭合目标非空内容时展开为配对标签。 */
 export function updateJsxChildText(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
+  target: EditTarget,
   newContent: string,
 ): string | null {
-  const range = jsxChildRange(source, filePath, line, col);
+  const { source } = target;
+  const range = jsxChildRange(target);
   if (!range) return null;
   if (range.selfClosing) {
     if (!newContent) return source;

@@ -1,4 +1,4 @@
-import type { PropEntry } from '@vite-dev-inspector/shared';
+import type { PropEntry } from '@vdi/shared';
 
 export interface ComponentSchema {
   tag: string;

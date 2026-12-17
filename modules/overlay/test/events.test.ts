@@ -1,9 +1,10 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { encodeSourceClass } from '@vite-dev-inspector/shared';
+import { encodeSourceClass } from '@vdi/shared';
 import { installHost } from '../src/extensibility';
 import { init } from '../src/events';
 import { toggle } from '../src/inspector';
-import { restorePropPanel, state } from '../src/state';
+import { state } from '../src/state';
+import { restorePropPanel } from '../src/layout';
 import {
   closeComponentPanel,
   openComponentPanel,
@@ -78,7 +79,7 @@ it('Esc 退出只上报一次取消选中，滚动和重复 Esc 不重复上报'
   unsubscribe();
 });
 
-it('双击打开子节点抽屉时不会被第一次单击挂起的取消定时器打断', () => {
+it('双击打开子节点面板时不会被第一次单击挂起的取消定时器打断', () => {
   vi.useFakeTimers();
   mouse(button, 'mousemove');
   button.click();
@@ -114,7 +115,7 @@ it('Portal 内优先选子组件，父级按钮可返回还原了位置的 Porta
   portal.remove();
 });
 
-it('扩展按钮、父级和插入按钮可独立操作；抽屉输入框的焦点和原生撤销不被抢走', () => {
+it('扩展按钮、父级和插入按钮可独立操作；面板输入框的焦点和原生撤销不被抢走', () => {
   const onClick = vi.fn();
   window.__VDI_HOST__!.registerBtn([
     { id: 'inspect', position: 'right', label: '工具', icon: 'x', onClick },
@@ -192,7 +193,7 @@ it('猫咪入口保留按钮名称和快捷键，进入审查后换成工具栏�
 it('顶栏为整宽贴顶布局，撤销/重做按钮与快捷键保持可用', async () => {
   const bar = state.historyBar!;
   expect(bar.querySelector('.__vdi-history-title')?.textContent).toContain(
-    'Vite Dev Inspector',
+    'INSPECTOR',
   );
   expect(bar.querySelector('.__vdi-history-grip')).toBeNull();
   expect(bar.querySelector('.__vdi-history-actions')).not.toBeNull();
@@ -415,7 +416,7 @@ it('触发点击透传原始事件后取消当前选中', () => {
   expect(state.selectOverlay!.style.display).toBe('none');
 });
 
-it('审查区（content）双击：事件被吞并打开底部子节点抽屉', () => {
+it('审查区（content）双击：事件被吞并打开底部子节点面板', () => {
   const prev = state.mode;
   state.mode = 'content';
   try {
@@ -433,10 +434,10 @@ it('组件面板方向分段与入口同步管理上/下/内部插入', () => {
   state.insertDirection = 'inside';
   closeComponentPanel();
   openComponentPanel();
-  const drawer = state.componentPanel!;
-  const hint = () => drawer.querySelector('.__vdi-drawer-hint')!.textContent;
+  const panel = state.componentPanel!;
+  const hint = () => panel.querySelector('.__vdi-panel-hint')!.textContent;
   const active = () =>
-    drawer.querySelector('.__vdi-drawer-dir-btn--active')!.textContent;
+    panel.querySelector('.__vdi-panel-dir-btn--active')!.textContent;
   expect(hint()).toContain('内部');
   // 动作条入口带方向打开：已开时只同步方向。
   openComponentPanel('before');
@@ -445,7 +446,7 @@ it('组件面板方向分段与入口同步管理上/下/内部插入', () => {
   expect(state.insertDirection).toBe('before');
   // 面板内分段切换：提示行、激活态与插入方向一致。
   const after = [
-    ...drawer.querySelectorAll<HTMLButtonElement>('.__vdi-drawer-dir-btn'),
+    ...panel.querySelectorAll<HTMLButtonElement>('.__vdi-panel-dir-btn'),
   ].find((el) => el.dataset.dir === 'after')!;
   after.click();
   expect(state.insertDirection).toBe('after');
@@ -499,11 +500,11 @@ it('选中元素时插入方向回到内部，分段高亮与提示同步', () =
   button.click();
   expect(state.selectedElement).toBe(button);
   expect(state.insertDirection).toBe('inside');
-  const drawer = state.componentPanel!;
-  expect(
-    drawer.querySelector('.__vdi-drawer-dir-btn--active')!.textContent,
-  ).toBe('内部插入');
-  expect(drawer.querySelector('.__vdi-drawer-hint')!.textContent).toContain(
+  const panel = state.componentPanel!;
+  expect(panel.querySelector('.__vdi-panel-dir-btn--active')!.textContent).toBe(
+    '内部插入',
+  );
+  expect(panel.querySelector('.__vdi-panel-hint')!.textContent).toContain(
     '内部',
   );
 });
@@ -526,7 +527,7 @@ it('菜单「编辑属性」开关：关闭后选中不回显、菜单打开才�
   setSelectedElement(null);
   expect(panel.style.display).toBe('none');
   expect(state.propHidden).toBe(true);
-  // 代码抽屉关闭回显路径（restorePropPanel）：同样保持隐藏。
+  // 代码面板关闭回显路径（restorePropPanel）：同样保持隐藏。
   restorePropPanel();
   expect(panel.style.display).toBe('none');
   expect(state.propHidden).toBe(true);

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { readGitBranch } from '@vdi/shared/node';
 import { HttpError, readString, type Routes } from './request';
 import { INVALID_SOURCE, parseSource, resolveMeta } from './source';
 
@@ -28,6 +29,20 @@ function listComponents(roots: string[]) {
   return components.sort((a, b) => a.path.localeCompare(b.path));
 }
 
+/**
+ * 仓库信息：第一个项目根所在的 git 仓库分支。
+ *
+ * 每个项目根各自向上找 `.git`，取第一个命中的；没有 git 托管时 branch 为 null，
+ * overlay 据此整块不渲染，不做占位。
+ */
+function gitInfo(roots: string[]) {
+  for (const root of roots) {
+    const branch = readGitBranch(root);
+    if (branch) return { branch, root };
+  }
+  return { branch: null, root: roots[0] ?? null };
+}
+
 /** 开发进程内保留最近一次选中；上报空 file 表示取消选中。 */
 let selection: { source: string; tag: string; at: number } | null = null;
 
@@ -38,6 +53,7 @@ export const workspaceRoutes: Routes = {
   },
   '/listComponents': ({ roots }) => ({ components: listComponents(roots) }),
   '/getComponentConfig': ({ componentEntries }) => ({ componentEntries }),
+  '/getGit': ({ roots }) => gitInfo(roots),
   '/reportSelection'({ body }) {
     const source = readString(body, 'file');
     if (source && !parseSource(source))

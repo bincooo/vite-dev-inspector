@@ -5,7 +5,7 @@
  * 按 `cfg.width / 375` 等比缩放适配自定义宽高。
  *
  * `buildPhoneShellScript()` 返回一段 `<script>` IIFE 字符串，
- * 由 `uniDevInspector` 的 `transformIndexHtml` 钩子注入到 `</body>` 前。
+ * 由 `inspector` 的 `transformIndexHtml` 钩子注入到 `</body>` 前。
  */
 
 // ─── 常量：基准设计稿尺寸（375px）───────────────────────────────

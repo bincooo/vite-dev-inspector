@@ -1,8 +1,8 @@
 /**
  * 值控件管理 -- setter 选择、值控件创建/释放/切换。
  */
-import { createElement } from '../dom';
-import type { ComponentAttr } from '@vite-dev-inspector/shared';
+import { el } from '../ui/element';
+import type { ComponentAttr } from '@vdi/shared';
 import type { PropEntry } from '../types';
 import { getSetter, getSetters, inferDefaultSetter } from '../setters';
 import { textSetter } from '../setters/text-setter';
@@ -29,7 +29,7 @@ export function makeSetterSwitcher(
   attr: ComponentAttr | null,
   rebuild: () => void,
 ): HTMLButtonElement {
-  const btn = createElement('button', '__vdi-prop-mode-btn');
+  const btn = el('button', '__vdi-prop-mode-btn');
   const refresh = () => {
     const name = getEntrySetter(entry, attr);
     const def = getSetter(name) ?? textSetter;
@@ -38,8 +38,8 @@ export function makeSetterSwitcher(
     btn.disabled = getSetters(attr, entry).length <= 1;
   };
   refresh();
-  btn.onclick = (e) => {
-    e.stopPropagation();
+  btn.addEventListener('click', (event) => {
+    event.stopPropagation();
     const list = getSetters(attr, entry);
     if (list.length <= 1) return;
     const cur = getEntrySetter(entry, attr);
@@ -47,7 +47,7 @@ export function makeSetterSwitcher(
     entrySetter.set(entry, next);
     refresh();
     rebuild();
-  };
+  });
   return btn;
 }
 

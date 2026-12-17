@@ -4,7 +4,9 @@ export type {
   MoveDirection,
   SfcBlock,
   SfcBlockKind,
-} from '@vite-dev-inspector/shared';
+} from '@vdi/shared';
+/** 编辑操作的统一入参：`{ source, file, line, col }`。 */
+export type { EditTarget, Point, SourceFile } from './editor/target';
 export {
   getElementProps,
   editElementProps,

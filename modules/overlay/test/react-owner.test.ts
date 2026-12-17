@@ -81,13 +81,11 @@ it('组件未透传标记时读取 React 根节点所属物料和调用位置，
   btn.click();
   expect(state.attrPanel?.textContent).toContain('边框');
   const rows = state.attrPanel!.querySelectorAll<HTMLButtonElement>(
-    '.__vdi-attr-drawer-item',
+    '.__vdi-attr-panel-item',
   );
   rows[1].click();
   state
-    .attrPanel!.querySelectorAll<HTMLButtonElement>(
-      '.__vdi-attr-drawer-item',
-    )[2]
+    .attrPanel!.querySelectorAll<HTMLButtonElement>('.__vdi-attr-panel-item')[2]
     .click();
   expect(state.panelData.entries).toEqual([
     { key: 'title', value: '客户' },

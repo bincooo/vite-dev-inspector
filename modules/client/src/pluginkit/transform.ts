@@ -5,10 +5,7 @@ import type {
 } from '@vue/compiler-core';
 import { NodeTypes, ElementTypes } from '@vue/compiler-core';
 import type MagicString from 'magic-string';
-import {
-  encodeSourceClass,
-  formatSourceRef,
-} from '@vite-dev-inspector/shared/source-ref';
+import { encodeSourceClass, formatSourceRef } from '@vdi/shared/source-ref';
 
 /** 精确匹配走 Set；只允许 * 作为通配符，其余正则元字符都按字面匹配。 */
 class ComponentMatcher {

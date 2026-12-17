@@ -26,7 +26,10 @@ it.each([
     componentEntries: [],
     body: { file: `r0:${file}:3:${col}`, line: 3, col },
   };
-  expect(editorRoutes['/deleteElement'](request)).toEqual({ success: true, changed: true });
+  expect(editorRoutes['/deleteElement'](request)).toEqual({
+    success: true,
+    changed: true,
+  });
   expect(fs.readFileSync(path.join(root, file), 'utf8')).not.toContain(
     '<Button>',
   );

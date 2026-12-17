@@ -1,4 +1,4 @@
-import type { PluginFactoryCtx } from '@vite-dev-inspector/vue';
+import type { PluginFactoryCtx } from '@vdi/vue';
 
 /**
  * 示例插件：画布左下角挂一个非交互徽标。

@@ -3,22 +3,21 @@ import cssText from './overlay.css?inline';
 import { init } from './events';
 import { adoptHeadSkeleton } from './plugins';
 
-export { plugins } from './plugins';
+/** 公共 API：只有这些内容进入 overlay 的对外契约。 */
+export { createOverlayApi, overlay } from './public';
+export type {
+  OverlayApi,
+  OverlayInspectorApi,
+  OverlayPluginBridge,
+} from './public';
 export type {
   PluginArea,
   PluginContext,
   PluginFactory,
   PluginInstance,
-  SkeletonAddConfig,
   PluginSkeletonType,
+  SkeletonAddConfig,
 } from './plugins';
-export {
-  getEngine,
-  bootstrap,
-  disposeEngine,
-  ENGINE_VERSION,
-} from './engine/instance';
-export { BUILTIN } from './builtin';
 
 const styleId = '__vdi-overlay-style__';
 if (cssText && !document.getElementById(styleId)) {

@@ -2,11 +2,14 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { moveJsxElement } from '../src/editor/jsx';
 
-function loc(source: string, token: string): [number, number] {
+function loc(source: string, token: string) {
   const offset = source.indexOf(token);
   if (offset < 0) throw new Error(`missing ${token}`);
   const prefix = source.slice(0, offset);
-  return [prefix.split('\n').length, offset - prefix.lastIndexOf('\n') - 1];
+  return {
+    line: prefix.split('\n').length,
+    col: offset - prefix.lastIndexOf('\n') - 1,
+  };
 }
 function move(
   source: string,
@@ -15,10 +18,8 @@ function move(
   direction: 'before' | 'inside' | 'after',
 ) {
   return moveJsxElement(
-    source,
-    'App.tsx',
-    ...loc(source, from),
-    ...loc(source, to),
+    { source, file: 'App.tsx', ...loc(source, from) },
+    loc(source, to),
     direction,
   );
 }
@@ -90,7 +91,11 @@ describe('React JSX 拖拽移动', () => {
   it('源/目标定位失败不会修改源码', () => {
     const source = 'const App = () => <div><A /><B /></div>;';
     expect(
-      moveJsxElement(source, 'App.tsx', 99, 0, ...loc(source, '<B'), 'before'),
+      moveJsxElement(
+        { source, file: 'App.tsx', line: 99, col: 0 },
+        loc(source, '<B'),
+        'before',
+      ),
     ).toBeNull();
   });
 });

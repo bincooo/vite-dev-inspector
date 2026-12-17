@@ -1,9 +1,14 @@
-import { actionButtons, state } from '../state';
+import { state } from '../state';
 import { hide, hover } from '../inspector';
 import { deleteElement, duplicateElement } from '../actions';
-import { redrawSelection, setSelectedElement } from '../selection';
+import {
+  actionButtons,
+  redrawSelection,
+  setSelectedElement,
+} from '../selection';
 import { showMenu } from '../menu';
-import { openChildPanel } from '../panel/child-panel';
+import { closeMenu, isMenuOpen } from '../context-menu';
+import { CHILD_BACKDROP_CLASS, openChildPanel } from '../panel/child-panel';
 import { contentShell } from '../shell';
 import { readPosition } from '../position';
 import { findInspectableElement, swallow } from '../dom';
@@ -17,11 +22,11 @@ export function clearPendingCancel() {
   pendingCancel = undefined;
 }
 
-/** 子节点抽屉的蒙版：点击只交给蒙版自己处理（关闭抽屉），不参与审查命中。 */
+/** 子节点面板的蒙版：点击只交给蒙版自己处理（关闭面板），不参与审查命中。 */
 function isChildBackdrop(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    target.classList.contains('__vdi-child-backdrop')
+    target.classList.contains(CHILD_BACKDROP_CLASS)
   );
 }
 
@@ -72,9 +77,9 @@ function onClick(e: MouseEvent) {
   // 蒙版自身处理关闭；不能让审查的捕获监听 swallow 掉这次点击。
   if (isChildBackdrop(e.target)) return;
   if (state.dragging) return swallow(e);
-  const menu = state.contextMenu!;
-  if (menu.style.display === 'block') {
-    menu.style.display = 'none';
+  if (isMenuOpen()) {
+    const menu = state.contextMenu!;
+    closeMenu();
     if (menu.contains(e.target as Node)) return;
   }
   if (!state.inspecting) return;
@@ -130,10 +135,9 @@ function onContextMenu(e: MouseEvent) {
     return;
   if (!state.inspecting) return;
   clearPendingCancel();
-  const menu = state.contextMenu!;
-  if (menu.style.display === 'block' && menu.contains(e.target as Node)) {
+  if (isMenuOpen() && state.contextMenu!.contains(e.target as Node)) {
     swallow(e);
-    menu.style.display = 'none';
+    closeMenu();
     return;
   }
   // 小组件可能被按钮遮住：右键按钮时使用当前选中节点，不穿透到下方元素。

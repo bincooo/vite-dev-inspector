@@ -1,7 +1,4 @@
-import {
-  decodeSourceClass,
-  SOURCE_CLASS_PREFIX,
-} from '@vite-dev-inspector/shared';
+import { decodeSourceClass, SOURCE_CLASS_PREFIX } from '@vdi/shared';
 import { state } from './state';
 import { lookupReactMaterial, reactMaterialOwner } from './react-owner';
 
@@ -12,20 +9,6 @@ export function getElementTagName(element: HTMLElement): string {
     reactMaterialOwner(element)?.tag ||
     element.tagName.toLowerCase()
   );
-}
-
-/** 创建 DOM 元素，可附带 class 名与初始文本。 */
-export function createElement<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  textContent?: string,
-): HTMLElementTagNameMap[K] {
-  const element = document.createElement(tag);
-  // 只有工具自身创建的节点才参与 UI 样式重置，不能误伤带 __vdi-draggable 的宿主元素。
-  element.className = className ? `${className} __vdi-ui` : '__vdi-ui';
-  if (tag === 'button') element.setAttribute('type', 'button');
-  if (textContent) element.textContent = textContent;
-  return element;
 }
 
 /** 优先选中有位置标记的内部组件，同时将最近的 Portal 的 class 标记还原到 DOM。 */

@@ -1,7 +1,7 @@
 /**
  * componentScan —— 扫描源码注释块，解析 @vdi* 标签注册组件物料。
  *
- * 配置 `viteDevInspector({ componentScan: ['./src/components'] })` 后，
+ * 配置 `inspector({ componentScan: ['./src/components'] })` 后，
  * 扫描目录下源码文件的 `/** ... *\/` 文档注释，按标签组装 ComponentItem
  * 进组件面板（独立「组件扫描」tab）：
  *
@@ -21,12 +21,9 @@ import type {
   ComponentAttr,
   ComponentConfigEntry,
   ComponentItem,
-} from '@vite-dev-inspector/shared';
-import {
-  createAttrHelpers,
-  textAttr,
-} from '@vite-dev-inspector/shared/catalog';
-import { toPosixRelative } from '@vite-dev-inspector/shared/node';
+} from '@vdi/shared';
+import { createAttrHelpers, textAttr } from '@vdi/shared/catalog';
+import { toPosixRelative } from '@vdi/shared/node';
 
 /** 参与扫描的源码扩展名；`.d.ts` 声明文件除外。 */
 const SCAN_EXTENSIONS = new Set([

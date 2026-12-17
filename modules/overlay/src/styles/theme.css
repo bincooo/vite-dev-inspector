@@ -57,12 +57,31 @@
   --vdi-line: #e6e6e6; /* 发丝分界线 */
   --vdi-line-strong: #c9c9c9; /* 控件边线 */
   --vdi-scroll: #c2c2c2; /* 滚动条滑块 */
-  /* 深色面：面板标题、主按钮、浮层提示 */
-  --vdi-solid: #383838;
-  --vdi-solid-hover: #4a4a4a;
-  --vdi-solid-active: #555; /* 按下、深色面上的小标签 */
-  --vdi-solid-pressed: #1f1f1f; /* 深色按钮按下 */
-  --vdi-hairline: #4a4a4a; /* 深色面上的分界线 */
+  /* 深色面分两级：顶栏 / 面板标题是最深的一层，控件比它亮一档才浮得起来。
+     顶栏（__vdi-history-bar）、路径条（__vdi-path-strip）与面板标题共用 --vdi-bar，
+     三块拼成一条连续的深色彩带；药丸、深色主按钮、浮层提示用 --vdi-solid。 */
+  --vdi-bar: #212121; /* 顶栏、面板标题 */
+  --vdi-bar-line: #343434; /* 深色彩带内的发丝分界 */
+  --vdi-bar-sunken: #1b1b1b; /* 深色带里的凹槽底（路径区） */
+  --vdi-bar-edge: #3d3d3d; /* 深色带里的浅一档描边 */
+  /* 顶部两行的高度：顶栏 + 路径条，CSS 与 layout.ts 的 TOP_BAR / PATH_STRIP 同源。 */
+  --vdi-bar-h: 36px;
+  --vdi-strip-h: 28px;
+  --vdi-top-offset: 64px; /* --vdi-bar-h + --vdi-strip-h */
+  --vdi-solid: #303030; /* 深色控件：药丸、主按钮、浮层提示 */
+  --vdi-solid-hover: #3c3c3c;
+  --vdi-solid-active: #474747; /* 按下、深色面上的小标签 */
+  --vdi-solid-pressed: #171717; /* 深色按钮按下 */
+  --vdi-hairline: #343434; /* 深色面上的分界线 */
+  /* 强调色：全局唯一的一处彩色，只给「选中态 / 主操作」。
+     一套色阶（常态 / hover / 按下）覆盖深色面与浅色面，避免同屏出现两种蓝。 */
+  --vdi-accent: #2563eb;
+  --vdi-accent-hover: #1d4ed8;
+  --vdi-accent-pressed: #1e40af;
+  --vdi-accent-on-dark: #7aa7ff; /* 深色面上的强调图标 */
+  --vdi-accent-ink: #1d4ed8; /* 浅色面上的强调文字 */
+  --vdi-accent-soft: #eef3ff; /* 浅色面上的强调浅底 */
+  --vdi-accent-line: #c3d4fb; /* 浅色面上的强调描边 */
   /* 代码区（Monaco vs-dark） */
   --vdi-deep: #1e1e1e;
   --vdi-deep-edge: #555;

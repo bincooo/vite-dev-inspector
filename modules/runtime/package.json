@@ -1,6 +1,6 @@
 {
-  "name": "@vite-dev-inspector/runtime",
-  "version": "1.0.0",
+  "name": "@vdi/runtime",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "Framework-agnostic plugin engine for vite-dev-inspector (lowcode-engine style plugin manager + context APIs)",

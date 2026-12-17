@@ -1,5 +1,5 @@
 /**
- * @vite-dev-inspector/runtime — 插件内核（对齐 alibaba/lowcode-engine 插件化设计）
+ * @vdi/runtime — 插件内核（对齐 alibaba/lowcode-engine 插件化设计）
  *
  * 分层：
  *   createEngine()                 引擎装配（contextApiAssembler + 扩展点）

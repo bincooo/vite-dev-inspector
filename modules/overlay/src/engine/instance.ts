@@ -6,14 +6,14 @@
  *   await plugins.init()     → 按依赖拓扑初始化
  *   plugins.toProxy()        → 暴露给宿主 / 第三方插件
  */
-import { createEngine, type Engine } from '@vite-dev-inspector/runtime';
+import { createEngine, type Engine } from '@vdi/runtime';
 import { clientConfig, state } from '../state';
 import { builtinPlugins } from '../builtin';
 import { createOverlayApis } from './apis';
 import { overlaySkeletonHost } from './host';
 import { bindSetterEngine } from '../setters/registry';
 
-export const ENGINE_VERSION = '1.0.0';
+export const ENGINE_VERSION = '0.0.1';
 
 let engine: Engine | null = null;
 let bootstrapped = false;

@@ -22,10 +22,10 @@ const externals: Record<string, string[]> = {
     '@vue/compiler-sfc',
     'magic-string',
     'vite',
-    '@vite-dev-inspector/shared',
-    '@vite-dev-inspector/shared/catalog',
-    '@vite-dev-inspector/shared/source-ref',
-    '@vite-dev-inspector/shared/node',
+    '@vdi/shared',
+    '@vdi/shared/catalog',
+    '@vdi/shared/source-ref',
+    '@vdi/shared/node',
   ],
 };
 

@@ -196,12 +196,18 @@
   align-items: center;
   justify-content: space-between;
   height: 36px;
-  /* 暗色审查栏用颜色表里的深色面，与下方浅色路径栏留一条淡分界。 */
-  border-bottom: 1px solid var(--vdi-hairline);
-  background: var(--vdi-solid);
+  /* 与路径条、两侧面板标题同色（--vdi-bar），拼成一条连续深色彩带。 */
+  border-bottom: 1px solid var(--vdi-bar-line);
+  background: var(--vdi-bar);
   color: var(--vdi-on-dark);
   white-space: nowrap;
   user-select: none;
+}
+.__vdi-history-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--vdi-space-sm);
+  min-width: 0;
 }
 .__vdi-history-title {
   display: flex;
@@ -211,28 +217,52 @@
   font-size: 13px;
   font-weight: 600;
 }
+/* 分支块：只在有 git 托管时出现（服务端读不到就整块隐藏）。
+   与撤销/重做同一档深色控件底，等宽字，长分支名截断。 */
+.__vdi-git-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vdi-space-xs);
+  max-width: 220px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 0;
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark-dim);
+  font: 11px/20px var(--vdi-mono);
+}
+.__vdi-git-branch .__vdi-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--vdi-accent-on-dark);
+}
+.__vdi-git-branch-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .__vdi-history-title .__vdi-icon {
   width: 16px;
   height: 16px;
-  color: inherit;
+  color: var(--vdi-accent-on-dark);
 }
 /* 路径条：审查区列第一行（top36 与面板标题同高、仅审查区宽，由 syncPageLayout 定位）。 */
 .__vdi-path-strip {
   position: fixed;
-  top: 36px;
+  top: var(--vdi-bar-h);
   left: 0;
   right: 0;
   z-index: 9997;
   display: flex;
   align-items: center;
   gap: var(--vdi-space-xs);
-  height: 24px;
-  padding-left: var(--vdi-space-sm);
-  /* 仅底边框：左右由面板分界（防双线）。 */
-  border-bottom: 1px solid var(--vdi-line);
-  background: var(--vdi-surface);
+  height: var(--vdi-strip-h);
+  padding-left: var(--vdi-space-xs);
+  /* 仅底边框：左右由面板分界（防双线）。深色底与顶栏、面板标题连成一片。 */
+  border-bottom: 1px solid var(--vdi-bar-line);
+  background: var(--vdi-bar);
   font: 400 11px/16px var(--vdi-mono);
-  color: var(--vdi-ink-soft);
+  color: var(--vdi-on-dark-dim);
   white-space: nowrap;
   user-select: none;
   overflow: hidden;
@@ -240,35 +270,44 @@
 .__vdi-path-strip-path {
   flex: 1 1 auto;
   min-width: 0;
+  /* 路径区独立成一格：浅一档描边 + 凹槽底，与右侧画布分段/刷新按钮分开。 */
+  height: 20px;
+  padding: 0 var(--vdi-space-sm);
+  border: 1px solid var(--vdi-bar-edge);
+  background: var(--vdi-bar-sunken);
+  color: var(--vdi-on-dark);
+  line-height: 18px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* 画布模式分段：路径条内轻量字组，激活反白与页签语言一致。 */
+/* 画布模式分段：深色带里的药丸组，选中态用唯一的强调色，其余为深色控件底。 */
 .__vdi-canvas-modes {
   display: flex;
   flex: none;
+  align-items: center;
+  gap: 2px;
   height: 100%;
-  border-left: 1px solid var(--vdi-line);
+  padding-right: var(--vdi-space-xs);
 }
 .__vdi-canvas-mode-btn {
-  height: 100%;
+  height: 18px;
   padding: 0 var(--vdi-space-sm);
   border: 0;
+  /* 直角：与面板、页签、输入框同一套语言（颜色表里没有圆角档）。 */
   border-radius: 0;
-  background: var(--vdi-surface);
-  color: var(--vdi-ink-soft);
-  font: 11px/16px var(--vdi-mono);
+  /* 未选中也留可见的底：与撤销/重做同一档深色控件色。 */
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark-dim);
+  font: 11px/18px var(--vdi-mono);
   cursor: pointer;
 }
-.__vdi-canvas-mode-btn + .__vdi-canvas-mode-btn {
-  border-left: 1px solid var(--vdi-line);
-}
 .__vdi-canvas-mode-btn:hover {
-  background: var(--vdi-soft);
+  background: var(--vdi-solid-hover);
+  color: var(--vdi-on-dark);
 }
 .__vdi-canvas-mode-btn--active,
 .__vdi-canvas-mode-btn--active:hover {
-  background: var(--vdi-solid);
+  background: var(--vdi-accent);
   color: var(--vdi-on-dark);
   font-weight: 600;
 }
@@ -277,18 +316,19 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 26px;
-  height: 22px;
+  width: 22px;
+  height: 18px;
+  margin-right: var(--vdi-space-xs);
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--vdi-line);
   border-radius: 0;
-  background: var(--vdi-surface);
-  color: var(--vdi-ink-soft);
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark-dim);
   cursor: pointer;
 }
 .__vdi-path-refresh:hover {
-  background: var(--vdi-soft);
+  background: var(--vdi-solid-hover);
+  color: var(--vdi-on-dark);
 }
 .__vdi-path-refresh .__vdi-icon {
   width: 13px;
@@ -297,27 +337,36 @@
 .__vdi-history-actions {
   display: flex;
   align-items: center;
+  gap: 6px;
   height: 100%;
-  /* 去分组竖线：按钮靠留白分组，顶栏更轻。 */
+  padding-right: 6px;
+  /* 去分组竖线：药丸之间靠 6px 间隙分组。 */
 }
 .__vdi-history-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--vdi-space-xs);
-  /* 顶栏去上边框后内容区 +1px：锁 34px 保持原按钮几何（host 断言）。 */
-  height: 34px;
+  height: 24px;
   width: auto;
   padding: 0 10px;
+  /* 与画布分段同一套控件：深色底 + 直角。 */
+  border-radius: 0;
+  background: var(--vdi-solid);
+  color: var(--vdi-on-dark-dim);
+  font-size: 12px;
 }
 .__vdi-history-btn:hover {
   background: var(--vdi-solid-hover);
+  color: var(--vdi-on-dark);
 }
 .__vdi-history-btn:active {
   background: var(--vdi-solid-active);
 }
-.__vdi-history-btn--disabled {
-  /* 无记录时不可点击：颜色弱化 + 不吃指针，hover 也不提亮。 */
+.__vdi-history-btn--disabled,
+.__vdi-history-btn--disabled:hover {
+  /* 无记录时不可点击：底色撤掉只留弱化文字，不吃指针。 */
+  background: transparent;
   color: var(--vdi-on-dark-muted);
   pointer-events: none;
 }

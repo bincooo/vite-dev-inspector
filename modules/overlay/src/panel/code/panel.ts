@@ -1,5 +1,5 @@
 import { glyph } from '../../glyph';
-import { createElement } from '../../dom';
+import { el } from '../../ui/element';
 import {
   createEditor,
   createModel,
@@ -10,6 +10,9 @@ import {
   type MonacoModel,
 } from '../../monaco';
 import type { CodeBlockKind } from '../../types';
+
+/** 编辑器加载失败的统一提示（代码面板与子节点面板共用）。 */
+export const MONACO_LOAD_FAIL = 'Monaco 加载失败（检查网络）';
 
 export type PanelKind = CodeBlockKind | 'childtext';
 const labels = { script: 'Script', style: 'CSS', childtext: '子节点' };
@@ -22,54 +25,65 @@ export function createCodePanel(
   reactFile?: string,
   sourceLine?: number,
 ) {
-  const root = createElement('div', '__vdi-code-block');
-  const header = createElement('div', '__vdi-code-block-header');
-  const maximize = createElement('button', '__vdi-maximize-btn');
-  header.append(
-    createElement('div', '__vdi-code-block-title', labels[kind]),
-    maximize,
-  );
-  const wrap = createElement('div', '__vdi-code-editor');
-  const actions = createElement('div', '__vdi-code-block-actions');
-  const hint = createElement('div', '__vdi-code-block-hint', '加载中…');
-  const buttons = createElement('div', '__vdi-code-buttons');
-  const save = createElement(
-    'button',
-    '__vdi-save-btn __vdi-code-save-btn',
-    '保存',
-  );
-  save.prepend(glyph('save'));
-  // 加载失败或未加载完成时不能用空内容覆盖源文件。
-  save.disabled = true;
-  actions.appendChild(hint);
+  const maximize = el('button', '__vdi-maximize-btn');
+  const header = el('div', {
+    cls: '__vdi-code-block-header',
+    children: [
+      el('div', { cls: '__vdi-code-block-title', text: labels[kind] }),
+      maximize,
+    ],
+  });
+  const wrap = el('div', '__vdi-code-editor');
+  const hint = el('div', { cls: '__vdi-code-block-hint', text: '加载中…' });
+  const save = el('button', {
+    cls: '__vdi-save-btn __vdi-code-save-btn',
+    children: [glyph('save'), '保存'],
+    // 加载失败或未加载完成时不能用空内容覆盖源文件。
+    props: { disabled: true },
+  });
 
   const scoped =
-    kind === 'style' ? createElement('input', '__vdi-code-scoped-input') : null;
-  if (scoped) {
-    scoped.type = 'checkbox';
-    scoped.checked = true;
-    const label = createElement('label', '__vdi-code-scoped');
-    label.append(scoped, document.createTextNode(' scoped'));
-    label.style.display = 'none';
-    actions.appendChild(label);
-  }
+    kind === 'style'
+      ? el('input', {
+          cls: '__vdi-code-scoped-input',
+          props: { type: 'checkbox', checked: true },
+        })
+      : null;
+  const scopedLabel = scoped
+    ? el('label', {
+        cls: '__vdi-code-scoped',
+        style: { display: 'none' },
+        children: [scoped, ' scoped'],
+      })
+    : null;
 
   const edit =
     kind === 'childtext'
-      ? createElement('button', '__vdi-save-btn __vdi-code-edit-btn', '编辑')
+      ? el('button', {
+          cls: '__vdi-save-btn __vdi-code-edit-btn',
+          children: [glyph('edit'), '编辑'],
+        })
       : null;
   const cancel =
     kind === 'childtext'
-      ? createElement('button', '__vdi-save-btn __vdi-code-cancel-btn', '取消')
+      ? el('button', {
+          cls: '__vdi-save-btn __vdi-code-cancel-btn',
+          text: '取消',
+        })
       : null;
-  if (cancel) buttons.appendChild(cancel);
-  buttons.appendChild(save);
-  actions.appendChild(buttons);
-  if (edit) {
-    edit.prepend(glyph('edit'));
-    actions.appendChild(edit);
-  }
-  root.append(header, wrap, actions);
+
+  const buttons = el('div', {
+    cls: '__vdi-code-buttons',
+    children: [cancel, save],
+  });
+  const actions = el('div', {
+    cls: '__vdi-code-block-actions',
+    children: [hint, scopedLabel, buttons, edit],
+  });
+  const root = el('div', {
+    cls: '__vdi-code-block',
+    children: [header, wrap, actions],
+  });
 
   let editor: MonacoEditor | null = null;
   let model: MonacoModel | null = null;
@@ -131,8 +145,8 @@ export function createCodePanel(
 
   function expandChild(expanded: boolean) {
     if (!edit || !cancel) return;
-    for (const el of [wrap, save, cancel, maximize])
-      el.style.display = expanded ? '' : 'none';
+    for (const node of [wrap, save, cancel, maximize])
+      node.style.display = expanded ? '' : 'none';
     edit.style.display = expanded ? 'none' : '';
     if (!expanded) {
       hint.textContent = '点击「编辑」加载子节点源码';

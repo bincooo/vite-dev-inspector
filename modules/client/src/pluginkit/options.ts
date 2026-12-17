@@ -1,13 +1,10 @@
-import type {
-  ComponentConfigEntry,
-  McpServerOptions,
-} from '@vite-dev-inspector/shared';
-import type { CdnBuilder } from '@vite-dev-inspector/shared/node';
+import type { ComponentConfigEntry, McpServerOptions } from '@vdi/shared';
+import type { CdnBuilder } from '@vdi/shared/node';
 
 /**
  * 插件工厂收到的运行时上下文。
  *
- * 与 @vite-dev-inspector/runtime 的 PluginContext 同构（对齐 lowcode-engine 的
+ * 与 @vdi/runtime 的 PluginContext 同构（对齐 lowcode-engine 的
  * IPublicModelPluginContext）。这里独立声明，避免让发布包引用仅存在于工作区的
  * runtime 内核包；字段随内核同步演进。
  */
@@ -154,7 +151,7 @@ export type PluginFactory = ((
 export type PluginEntry = ComponentConfigEntry | PluginFactory | string;
 
 /** PC 与 uni-app 共用的 Vite 插件选项。 */
-export interface DevInspectorOptions {
+export interface InspectorOptions {
   /** 是否启用（仅 dev 模式生效） @default true */
   enabled?: boolean;
   /** 排除文件 @default [/node_modules/, /\.d\.ts$/] */
@@ -179,7 +176,26 @@ export interface DevInspectorOptions {
   };
   /** 是否显示审查开关 @default true */
   toggleBtn?: boolean;
-  /** 插件列表：物料工厂（antdv()/uview()）与自定义插件工厂/模块路径混排，按序注入。 */
+  /**
+   * 进入审查时默认勾选显示物料（组件）面板 @default true
+   *
+   * 与右键菜单里的「组件面板」勾选项同一个状态：关掉只是默认收起，
+   * 仍可从菜单/插入按钮打开。
+   */
+  componentPanel?: boolean;
+  /**
+   * 进入审查时默认勾选显示属性面板 @default true
+   *
+   * 与右键菜单里的「编辑属性」勾选项同一个状态：关掉后右栏默认收起，
+   * 选中元素不回显，菜单「编辑属性」仍可打开。
+   */
+  propPanel?: boolean;
+  /**
+   * 插件列表：物料工厂（`antdv()`/`uview()` 等）与自定义插件工厂/模块路径混排，按序注入。
+   *
+   * 物料工厂接受 `hump` 参数控制导包形式：`antdv({ hump: true })`（等价 `antdv(true)`）
+   * 会把标签转 PascalCase 并生成 `import { Card } from 'antdv-next';`。
+   */
   plugins?: PluginEntry[];
   /** 透传给 compileTemplate 的模板表达式解析插件。@default [] */
   expressionPlugins?: Array<'typescript' | 'jsx'>;
@@ -200,7 +216,7 @@ export interface DevInspectorOptions {
 
 export const DEFAULT_OPTIONS: Required<
   Omit<
-    DevInspectorOptions,
+    InspectorOptions,
     'projectRoots' | 'expandCdn' | 'mcpServer' | 'componentScan'
   >
 > = {
@@ -212,6 +228,8 @@ export const DEFAULT_OPTIONS: Required<
   editor: 'vscode',
   shortcut: { altKey: true, shiftKey: true, code: 'KeyI' },
   toggleBtn: true,
+  componentPanel: true,
+  propPanel: true,
   plugins: [],
   expressionPlugins: [],
 };

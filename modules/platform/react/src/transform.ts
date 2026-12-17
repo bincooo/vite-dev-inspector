@@ -9,7 +9,7 @@
  */
 import ts from 'typescript';
 import MagicString from 'magic-string';
-import { formatSourceRef } from '@vite-dev-inspector/shared/source-ref';
+import { formatSourceRef } from '@vdi/shared/source-ref';
 
 export interface JsxTransformArgs {
   code: string;

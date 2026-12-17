@@ -1,4 +1,4 @@
-import type { ComponentConfig } from '@vite-dev-inspector/shared';
+import type { ComponentConfig } from '@vdi/shared';
 
 export type RouteBody = Record<string, unknown>;
 export interface RouteContext {

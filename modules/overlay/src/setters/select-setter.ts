@@ -5,7 +5,7 @@
  * 保持系统外观），故改为 button + 列表面板，选中反白、悬停浅灰与全站语言一致。
  * 当前值不在 options 中时额外追加一条，避免显示空白。
  */
-import { createElement } from '../dom';
+import { el } from '../ui/element';
 import type { SetterDef } from './types';
 
 export const selectSetter: SetterDef = {
@@ -13,18 +13,20 @@ export const selectSetter: SetterDef = {
   label: '下拉选择',
   build(entry, attr) {
     const options = attr?.options ?? [];
-    const wrap = createElement('span', '__vdi-prop-selectwrap');
-    const btn = createElement(
-      'button',
-      '__vdi-prop-input __vdi-prop-value __vdi-prop-select',
-    );
-    btn.type = 'button';
-    btn.title = '下拉选择';
-    btn.setAttribute('aria-haspopup', 'listbox');
-    btn.setAttribute('aria-expanded', 'false');
-    const menu = createElement('ul', '__vdi-prop-selectmenu');
-    menu.hidden = true;
-    menu.setAttribute('role', 'listbox');
+    const wrap = el('span', '__vdi-prop-selectwrap');
+    const btn = el('button', {
+      cls: '__vdi-prop-input __vdi-prop-value __vdi-prop-select',
+      attrs: {
+        title: '下拉选择',
+        'aria-haspopup': 'listbox',
+        'aria-expanded': 'false',
+      },
+    });
+    const menu = el('ul', {
+      cls: '__vdi-prop-selectmenu',
+      attrs: { role: 'listbox' },
+      props: { hidden: true },
+    });
 
     // 当前值不在 options 中时额外追加一条，避免显示空白。
     const values = [
@@ -32,15 +34,17 @@ export const selectSetter: SetterDef = {
       ...options,
     ];
     const items = values.map((value) => {
-      const item = createElement('li', '__vdi-prop-selectopt', value);
-      item.setAttribute('role', 'option');
-      item.dataset.value = value;
-      item.onclick = () => {
+      const item = el('li', {
+        cls: '__vdi-prop-selectopt',
+        text: value,
+        attrs: { role: 'option', 'data-value': value },
+      });
+      item.addEventListener('click', () => {
         entry.value = value;
         sync();
         wrap.dispatchEvent(new Event('change', { bubbles: true }));
         close();
-      };
+      });
       menu.append(item);
       return item;
     });
@@ -85,9 +89,9 @@ export const selectSetter: SetterDef = {
       document.addEventListener('pointerdown', onDocPointer, true);
       document.addEventListener('keydown', onKey, true);
     };
-    menu.onpointerenter = () => window.clearTimeout(autoClose);
-    menu.onpointerleave = armAutoClose;
-    btn.onclick = () => (opened ? close() : open());
+    menu.addEventListener('pointerenter', () => window.clearTimeout(autoClose));
+    menu.addEventListener('pointerleave', armAutoClose);
+    btn.addEventListener('click', () => (opened ? close() : open()));
 
     sync();
     if (!options.length) btn.disabled = true;

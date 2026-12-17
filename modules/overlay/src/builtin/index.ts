@@ -6,7 +6,7 @@
  * 按 meta.dependencies 拓扑初始化；第三方插件可声明对这些名字的依赖，
  * 或用 override: true 覆盖任意一个内置插件。
  */
-import type { Plugin } from '@vite-dev-inspector/runtime';
+import type { Plugin } from '@vdi/runtime';
 import { foundationPlugin } from './foundation';
 import {
   settersPlugin,

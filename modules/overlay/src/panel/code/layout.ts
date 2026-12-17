@@ -1,10 +1,12 @@
-import { bindDrag, createElement } from '../../dom';
+import { bindDrag } from '../../dom';
+import { el } from '../../ui/element';
 import { glyph } from '../../glyph';
-import { state, syncPageLayout } from '../../state';
+import { state } from '../../state';
+import { syncPageLayout } from '../../layout';
 import type { CodePanel } from './panel';
 
 /** Script / CSS 上下分屏与最大化；只保留上次拖动确定的宽度与分屏比例。
- *  子节点编辑已独立为底部抽屉（child-panel），不再参与这里的布局。 */
+ *  子节点编辑已独立为底部面板（child-panel），不再参与这里的布局。 */
 export function installLayout(
   panelEl: HTMLDivElement,
   body: HTMLDivElement,
@@ -12,13 +14,13 @@ export function installLayout(
   style: CodePanel | null,
 ) {
   const panels = [script, ...(style ? [style] : [])];
-  const resize = createElement('div', '__vdi-code-drawer-resizer');
+  const resize = el('div', '__vdi-code-panel-resizer');
   panelEl.prepend(resize);
   panelEl.style.width = state.codePanelWidth + 'px';
   // 宽度在 open 之后才定型：重新同步审查区 iframe 的右缘内缩。
   syncPageLayout();
-  const split = createElement('div', '__vdi-code-split-wrap');
-  const splitter = createElement('div', '__vdi-code-splitter');
+  const split = el('div', '__vdi-code-split-wrap');
+  const splitter = el('div', '__vdi-code-splitter');
   split.append(script.root);
   if (style) split.append(splitter, style.root);
   body.append(split);

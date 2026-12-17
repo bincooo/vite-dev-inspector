@@ -9,7 +9,7 @@
  *
  * 平台来源：`process.env.UNI_PLATFORM`，由 `@dcloudio/vite-plugin-uni` 的 CLI
  * 在 vite 启动前按 `-p <platform>` 设置（未传时 `initEnv` 默认 `'h5'`）。
- * 可在 `uniDevInspector({ platform })` 显式覆盖（调试用）。
+ * 可在 `inspector({ platform })` 显式覆盖（调试用）。
  */
 
 /** 渲染到浏览器 DOM、overlay 可运行的平台。 */

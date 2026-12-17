@@ -5,12 +5,12 @@ import { duplicateJsxElement } from '../src/editor/jsx';
 function duplicate(source: string, token: string) {
   const offset = source.indexOf(token);
   const prefix = source.slice(0, offset);
-  return duplicateJsxElement(
+  return duplicateJsxElement({
     source,
-    'App.tsx',
-    prefix.split('\n').length,
-    offset - prefix.lastIndexOf('\n') - 1,
-  );
+    file: 'App.tsx',
+    line: prefix.split('\n').length,
+    col: offset - prefix.lastIndexOf('\n') - 1,
+  });
 }
 function check(source: string | null) {
   expect(source).not.toBeNull();
@@ -55,7 +55,12 @@ describe('JSX 复制', () => {
       check(duplicate('const App = () => <div value={<A />} />;', '<A')),
     ).toContain('value={<><A /><A /></>}');
     expect(
-      duplicateJsxElement('const App = () => <div />;', 'App.tsx', 100, 0),
+      duplicateJsxElement({
+        source: 'const App = () => <div />;',
+        file: 'App.tsx',
+        line: 100,
+        col: 0,
+      }),
     ).toBeNull();
   });
 });

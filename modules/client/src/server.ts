@@ -1,19 +1,19 @@
 import { randomUUID } from 'node:crypto';
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ViteDevServer } from 'vite';
 import {
   API_PREFIX,
   type ComponentConfig,
   type ComponentConfigEntry,
   type McpServerOptions,
-} from '@vite-dev-inspector/shared';
-import { toComponentEntries } from '@vite-dev-inspector/shared/catalog';
+} from '@vdi/shared';
+import { toComponentEntries } from '@vdi/shared/catalog';
 import { undo, redo, getHistory } from './history';
 import { editorRoutes } from './server/editor';
 import { workspaceRoutes } from './server/workspace';
 import { openInEditor } from './server/open-in-editor';
 import { createMcpMiddleware } from './server/mcp';
-import { HttpError, type RouteBody, type Routes } from './server/request';
+import { HttpError, type Routes } from './server/request';
+import { readJson, respond } from './server/http';
 
 export { parseSource, safePath, type SourceRef } from './server/source';
 
@@ -25,23 +25,6 @@ const routes: Routes = {
   '/redo': ({ roots }) => redo(roots),
   '/getHistory': ({ roots }) => getHistory(roots),
 };
-
-/** 让流解码 UTF-8，避免请求分块恰好截断中文字符。撤销等无参 POST 可没有请求体。 */
-async function parseBody(req: IncomingMessage): Promise<RouteBody> {
-  let json = '';
-  req.setEncoding('utf8');
-  for await (const chunk of req) json += chunk;
-  return json.trim() ? JSON.parse(json) : {};
-}
-
-function respond(res: ServerResponse, status: number, data?: unknown): void {
-  if (data !== undefined) res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.writeHead(status);
-  res.end(JSON.stringify(data));
-}
 
 /** 仅处理 API 前缀下的预检和已注册 POST，其余请求交给 Vite。 */
 export function createDevServer(
@@ -96,7 +79,7 @@ export function createDevServer(
     if (!handler || req.method !== 'POST') return next();
 
     try {
-      const body = await parseBody(req);
+      const body = await readJson(req, {});
       const result = await handler({
         roots: projectRoots,
         body,

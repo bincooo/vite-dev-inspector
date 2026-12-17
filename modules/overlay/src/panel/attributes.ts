@@ -1,4 +1,4 @@
-import type { ComponentAttr } from '@vite-dev-inspector/shared';
+import type { ComponentAttr } from '@vdi/shared';
 import { state } from '../state';
 
 /** PascalCase 与 kebab-case 可指向同一物料组件。 */

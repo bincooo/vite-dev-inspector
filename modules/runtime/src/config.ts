@@ -8,7 +8,7 @@ import type {
 /** 引擎全局配置（对齐 engineConfig.get / set / onChange）。 */
 export function createEngineConfig(
   initial: Record<string, unknown> = {},
-  engineVersion = '1.0.0',
+  engineVersion = '0.0.1',
 ): EngineConfig & {
   setEngineVersion(v: string): void;
   setPreferenceValue(key: string, value: PreferenceValueType): void;

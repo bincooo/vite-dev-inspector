@@ -15,21 +15,22 @@ import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { URL } from 'node:url';
-import viteDevInspector, {
+import inspector, {
   buildCfgJson,
   createScanStore,
   DEFAULT_OPTIONS,
   loadOverlayScript,
 } from '../modules/platform/vue/dist/index.js';
-import uniDevInspector from '../modules/platform/uni/dist/index.js';
-import reactDevInspector from '../modules/platform/react/dist/index.js';
-import antdv from '../materials/antdv/dist/index.js';
-import antdReact from '../materials/antd/dist/index.js';
+import inspectorUni from '../modules/platform/uni/dist/index.js';
+import inspectorReact from '../modules/platform/react/dist/index.js';
+import antdv from '../material/antdv/dist/index.js';
+import antdReact from '../material/antd/dist/index.js';
+import elementPlus from '../material/element-plus/dist/index.js';
 import {
   getJsxChildText,
   updateJsxChildText,
 } from '../modules/client/dist/index.js';
-import uview from '../materials/uview/dist/index.js';
+import uview from '../material/uview/dist/index.js';
 
 const page = '<html><body><div id="app"></div></body></html>';
 const source =
@@ -47,7 +48,10 @@ function fixture(t) {
 test('物料支持全局注册、按需引入、嵌套标签和独立的属性选项', () => {
   const global = items(antdv());
   const local = items(antdv(true));
-  assert.equal(global.length, 71);
+  // hump 同时接受对象形式，与布尔简写等价。
+  assert.deepEqual(items(antdv({ hump: true })), local);
+  assert.deepEqual(items(antdv({ hump: false })), global);
+  assert.equal(global.length, 84);
   assert.equal(local.length, global.length);
   assert.equal(items(uview()).length, 79);
   assert.ok(global.every((item) => item.tag.startsWith('a-') && !item.imports));
@@ -56,11 +60,98 @@ test('物料支持全局注册、按需引入、嵌套标签和独立的属性�
   }
   const group = local.find((item) => item.tag === 'RadioGroup');
   assert.deepEqual(group.imports, [
-    'import { RadioGroup, Radio } from "antdv-next";',
+    "import { RadioGroup, Radio } from 'antdv-next';",
   ]);
   assert.match(group.snippet, /^<RadioGroup><Radio .*<\/Radio><\/RadioGroup>$/);
   global[0].attrs[0].options.pop();
   assert.notDeepEqual(global[0].attrs, items(antdv())[0].attrs);
+});
+
+test('hump 参数统一控制导包形式：antd 补 import、uview 转 PascalCase', () => {
+  const plain = items(antdReact());
+  const hump = items(antdReact({ hump: true }));
+  assert.equal(hump.length, plain.length);
+  // antd 标签本就是 PascalCase，hump 只改导包：单引号、去重、短名（Typography.Text → Typography）。
+  const card = hump.find((item) => item.tag === 'Card');
+  assert.deepEqual(card.imports, ["import { Card } from 'antd';"]);
+  const badge = hump.find((item) => item.tag === 'Badge');
+  assert.deepEqual(badge.imports, ["import { Badge, Button } from 'antd';"]);
+  const typography = hump.find((item) => item.tag === 'Typography.Text');
+  assert.deepEqual(typography.imports, ["import { Typography } from 'antd';"]);
+  assert.ok(
+    hump.every(
+      (item) => item.tag === plain.find((p) => p.tag === item.tag).tag,
+    ),
+  );
+
+  // uview 默认走 easycom 不带 import；hump 时 u-* 转 PascalCase 并指向 uview-pro。
+  const uGlobal = items(uview());
+  const uLocal = items(uview({ hump: true }));
+  assert.equal(uLocal.length, uGlobal.length);
+  const uTagged = uGlobal.filter((item) => item.tag.startsWith('u-'));
+  assert.ok(uTagged.every((item) => !item.imports));
+  assert.ok(
+    uLocal
+      .filter((item) => item.tag !== 'uni-view')
+      .every((item) => item.imports?.length === 1 && !item.tag.includes('-')),
+  );
+  const uButton = uLocal.find((item) => item.tag === 'UButton');
+  assert.deepEqual(uButton.imports, ["import { UButton } from 'uview-pro';"]);
+  assert.match(uButton.snippet, /^<UButton[^>]*>/);
+
+  // uni-app 内置标签（uni-view）不参与改名与导包。
+  const uniView = uLocal.find((item) => item.tag === 'uni-view');
+  assert.equal(uniView.imports, undefined);
+  assert.equal(uniView.snippet, '<uni-view>块级布局</uni-view>');
+});
+
+test('Element Plus 物料：el-* 全局标签、PascalCase 按需导入与独立属性选项', () => {
+  const global = items(elementPlus());
+  const local = items(elementPlus(true));
+  assert.equal(global.length, local.length);
+  assert.ok(global.length >= 80);
+  assert.equal(elementPlus().name, 'element-plus');
+  assert.ok(
+    global.every((item) => item.tag.startsWith('el-') && !item.imports),
+  );
+  assert.ok(local.every((item) => !item.tag.includes('-') && item.imports));
+
+  // 嵌套子组件一起转 PascalCase，并按出现顺序去重成一条 import。
+  const select = local.find((item) => item.tag === 'ElSelect');
+  assert.deepEqual(select.imports, [
+    "import { ElSelect, ElOption } from 'element-plus';",
+  ]);
+  assert.match(
+    select.snippet,
+    /^<ElSelect[^>]*>\s*<ElOption[^>]*\/>\s*<\/ElSelect>$/,
+  );
+  const button = local.find((item) => item.tag === 'ElButton');
+  assert.deepEqual(button.imports, [
+    "import { ElButton } from 'element-plus';",
+  ]);
+
+  // 属性表按库语义独立构造，互不共享可变数组。
+  const buttonAttrs = items(elementPlus()).find(
+    (item) => item.tag === 'el-button',
+  ).attrs;
+  assert.ok(
+    buttonAttrs.some(
+      (attr) => attr.name === 'type' && attr.options.includes('text'),
+    ),
+  );
+  buttonAttrs[0].options.pop();
+  assert.notDeepEqual(
+    buttonAttrs,
+    items(elementPlus()).find((item) => item.tag === 'el-button').attrs,
+  );
+
+  // 序列化进页面配置时按 entry 收口，expand 不进 cfg。
+  const config = JSON.parse(
+    buildCfgJson({ ...DEFAULT_OPTIONS, plugins: [elementPlus()] }, ['.']),
+  );
+  assert.equal(config.componentEntries[0].name, 'element-plus');
+  assert.equal(config.componentEntries[0].expand, undefined);
+  assert.ok(config.componentEntries[0].groups.length >= 6);
 });
 
 test('同一份 overlay 随两插件发布，扩展脚本与页面配置分开注入', () => {
@@ -85,7 +176,7 @@ test('同一份 overlay 随两插件发布，扩展脚本与页面配置分开�
   }
   assert.match(overlay, /__vdi-code-editor/);
   assert.doesNotMatch(overlay, /@import ['"]\.\/styles/);
-  for (const plugin of [viteDevInspector, uniDevInspector]) {
+  for (const plugin of [inspector, inspectorUni]) {
     const instance = plugin({ platform: 'h5', plugins: [entry] });
     instance.configResolved({ root: '.', command: 'serve' });
     const html = instance.transformIndexHtml(page);
@@ -105,7 +196,7 @@ test('插件工厂的 pluginName / meta 随注入脚本一起序列化', () => {
     eventPrefix: 'demo',
     preferenceDeclaration: { size: { default: 'lg' } },
   };
-  const instance = viteDevInspector({ plugins: [demoPlugin] });
+  const instance = inspector({ plugins: [demoPlugin] });
   instance.configResolved({ root: '.', command: 'serve' });
   const html = instance.transformIndexHtml(page);
   assert.match(html, /__vdi_plugins__\.register/);
@@ -118,9 +209,9 @@ test('插件工厂的 pluginName / meta 随注入脚本一起序列化', () => {
 
 test('各平台插件将独立平台标识注入 overlay 配置', () => {
   const plugins = [
-    [viteDevInspector(), 'vue'],
-    [uniDevInspector({ platform: 'h5' }), 'uni'],
-    [reactDevInspector(), 'react'],
+    [inspector(), 'vue'],
+    [inspectorUni({ platform: 'h5' }), 'uni'],
+    [inspectorReact(), 'react'],
   ];
   for (const [plugin, platform] of plugins) {
     plugin.configResolved({ root: '.', command: 'serve' });
@@ -137,10 +228,10 @@ test('各平台插件将独立平台标识注入 overlay 配置', () => {
 
 test('生产构建、禁用和非浏览器 uni 平台不挂载中间件或改写源码', () => {
   for (const [instance, command] of [
-    [viteDevInspector(), 'build'],
-    [uniDevInspector(), 'build'],
-    [viteDevInspector({ enabled: false }), 'serve'],
-    [uniDevInspector({ platform: 'mp-weixin' }), 'serve'],
+    [inspector(), 'build'],
+    [inspectorUni(), 'build'],
+    [inspector({ enabled: false }), 'serve'],
+    [inspectorUni({ platform: 'mp-weixin' }), 'serve'],
   ]) {
     instance.configResolved({ root: tmpdir(), command });
     instance.configureServer({
@@ -154,7 +245,7 @@ test('生产构建、禁用和非浏览器 uni 平台不挂载中间件或改写
 
 test('uni 前置插件添加的包裹行不参与定位，原始标签仍指向磁盘坐标', (t) => {
   const { root, file } = fixture(t);
-  const instance = uniDevInspector({ platform: 'h5' });
+  const instance = inspectorUni({ platform: 'h5' });
   instance.configResolved({ root, command: 'serve' });
   const wrapped = source
     .replace('<template>', '<template>\n<global-ku-root>')
@@ -201,7 +292,7 @@ function api(instance) {
 
 test('请求分块落在中文字符中间时仍能解析文件名', async (t) => {
   const { root } = fixture(t);
-  const instance = viteDevInspector();
+  const instance = inspector();
   instance.configResolved({ root, command: 'serve' });
   const data = Buffer.from(JSON.stringify({ file: 'r0:示例.vue:3:3' }));
   const split = data.indexOf('示') + 1;
@@ -217,7 +308,7 @@ test('请求分块落在中文字符中间时仍能解析文件名', async (t) =
 test('从模板标记到服务端：多根定位、插入与 import 作为一次可撤销操作', async (t) => {
   const { root, file } = fixture(t);
   const catalog = antdv(true);
-  const instance = viteDevInspector({
+  const instance = inspector({
     projectRoots: ['./other', '.'],
     plugins: [catalog],
   });
@@ -250,7 +341,7 @@ test('从模板标记到服务端：多根定位、插入与 import 作为一次
 
 test('MCP 端点：uuid 鉴权、initialize/tools/list/tools/call', async (t) => {
   const { root } = fixture(t);
-  const instance = viteDevInspector({
+  const instance = inspector({
     projectRoots: ['.'],
     mcpServer: { enabled: true, uuid: 'u-test-uuid' },
   });
@@ -518,7 +609,12 @@ test('JSX 属性读写：字符串/表达式/布尔/spend 往返与写回形态'
     '  );',
     '}',
   ].join('\n');
-  const div = getElementProps(src, 'src/App.tsx', 4, 4);
+  const div = getElementProps({
+    source: src,
+    file: 'src/App.tsx',
+    line: 4,
+    col: 4,
+  });
   assert.ok(div, 'div 应可定位');
   assert.equal(div.tag, 'div');
   assert.equal(div.selfClosing, false);
@@ -530,28 +626,53 @@ test('JSX 属性读写：字符串/表达式/布尔/spend 往返与写回形态'
   assert.equal(div.props.find((p) => p.key === 'onClick').jsxExpression, true);
   assert.equal(byKey.disabled, '');
   // 子元素按自身坐标定位。
-  const span = getElementProps(src, 'src/App.tsx', 5, 6);
+  const span = getElementProps({
+    source: src,
+    file: 'src/App.tsx',
+    line: 5,
+    col: 6,
+  });
   assert.equal(span.tag, 'span');
   assert.deepEqual(span.props, [{ key: 'title', value: 'hi' }]);
   // 读→写→读 往返保真（spread 保留）。
-  const out = editElementProps(src, 'src/App.tsx', 4, 4, div.props);
-  const again = getElementProps(out, 'src/App.tsx', 4, 4);
+  const out = editElementProps(
+    { source: src, file: 'src/App.tsx', line: 4, col: 4 },
+    div.props,
+  );
+  const again = getElementProps({
+    source: out,
+    file: 'src/App.tsx',
+    line: 4,
+    col: 4,
+  });
   assert.deepEqual(again.props, div.props);
   assert.ok(out.includes('{...rest}'), 'spread 不得丢失');
   // 改值写回形态。
-  const out2 = editElementProps(src, 'src/App.tsx', 4, 4, [
-    { key: 'className', value: 'hero' },
-    { key: 'onClick', value: '{handleClick}' },
-    { key: 'disabled', value: '' },
-    { key: 'title', value: 'a"b' },
-  ]);
+  const out2 = editElementProps(
+    { source: src, file: 'src/App.tsx', line: 4, col: 4 },
+    [
+      { key: 'className', value: 'hero' },
+      { key: 'onClick', value: '{handleClick}' },
+      { key: 'disabled', value: '' },
+      { key: 'title', value: 'a"b' },
+    ],
+  );
   assert.ok(out2.includes('className="hero"'));
   assert.ok(out2.includes('onClick={handleClick}'));
   assert.ok(out2.includes('disabled'));
   assert.ok(out2.includes("title='a\"b'"), '双引号值改单引号包裹');
   // 定位失败：读 null、写回原样。
-  assert.equal(getElementProps(src, 'src/App.tsx', 99, 1), null);
-  assert.equal(editElementProps(src, 'src/App.tsx', 99, 1, []), src);
+  assert.equal(
+    getElementProps({ source: src, file: 'src/App.tsx', line: 99, col: 1 }),
+    null,
+  );
+  assert.equal(
+    editElementProps(
+      { source: src, file: 'src/App.tsx', line: 99, col: 1 },
+      [],
+    ),
+    src,
+  );
 });
 
 test('JSX/TSX 对象属性仅显示一层并自动补全表达式外层', async () => {
@@ -562,7 +683,12 @@ test('JSX/TSX 对象属性仅显示一层并自动补全表达式外层', async 
     const source =
       'const App = () => <Card style={{ marginBottom: 5 }} config={{ nested: { n: 1 } }} onClick={handler} title="文字" text="{a: 1}" {...rest} />;';
     const col = source.indexOf('<Card');
-    const props = getElementProps(source, file, 1, col).props;
+    const props = getElementProps({
+      source: source,
+      file: file,
+      line: 1,
+      col: col,
+    }).props;
     assert.deepEqual(
       props.map((p) => [p.key, p.value]),
       [
@@ -574,13 +700,17 @@ test('JSX/TSX 对象属性仅显示一层并自动补全表达式外层', async 
         ['{...rest}', ''],
       ],
     );
-    const untouched = editElementProps(source, file, 1, col, props);
+    const untouched = editElementProps({ source, file, line: 1, col }, props);
     assert.ok(untouched.includes('style={{ marginBottom: 5 }}'));
     assert.ok(untouched.includes('config={{ nested: { n: 1 } }}'));
     assert.ok(untouched.includes('onClick={handler}'));
     assert.ok(untouched.includes('text="{a: 1}"'));
-    assert.deepEqual(getElementProps(untouched, file, 1, col).props, props);
-    const changed = editElementProps(source, file, 1, col, [
+    assert.deepEqual(
+      getElementProps({ source: untouched, file: file, line: 1, col: col })
+        .props,
+      props,
+    );
+    const changed = editElementProps({ source, file, line: 1, col }, [
       { key: 'style', value: '{ marginBottom: 6 }' },
       { key: 'data', value: '{ foo: { bar: 1 }, ...rest }' },
       { key: 'empty', value: '{}' },
@@ -596,7 +726,12 @@ test('JSX/TSX 对象属性仅显示一层并自动补全表达式外层', async 
     assert.ok(changed.includes('wrapped={{ foo: 1 }}'));
     assert.ok(changed.includes('onClick={otherHandler}'));
     assert.ok(changed.includes('title="文字"'));
-    const roundtrip = getElementProps(changed, file, 1, col).props;
+    const roundtrip = getElementProps({
+      source: changed,
+      file: file,
+      line: 1,
+      col: col,
+    }).props;
     assert.equal(
       roundtrip.find((p) => p.key === 'data').value,
       '{ foo: { bar: 1 }, ...rest }',
@@ -613,7 +748,12 @@ test('JSX 表达式控件去除外层括号，修改后补回并保留字符串�
     const src =
       'const App = () => <Button count={1} enabled={true} onClick={() => work()} config={{ x: 1 }} title="hello" disabled />;';
     const col = src.indexOf('<Button');
-    const read = getElementProps(src, file, 1, col).props;
+    const read = getElementProps({
+      source: src,
+      file: file,
+      line: 1,
+      col: col,
+    }).props;
     assert.deepEqual(read, [
       { key: 'count', value: '1', jsxExpression: true },
       { key: 'enabled', value: 'true', jsxExpression: true },
@@ -625,19 +765,22 @@ test('JSX 表达式控件去除外层括号，修改后补回并保留字符串�
     read[0].value = '2';
     read[2].value = 'handleClick';
     read[3].value = '{ x: 2 }';
-    const result = editElementProps(src, file, 1, col, read);
+    const result = editElementProps({ source: src, file, line: 1, col }, read);
     assert.ok(result.includes('count={2}'));
     assert.ok(result.includes('enabled={true}'));
     assert.ok(result.includes('onClick={handleClick}'));
     assert.ok(result.includes('config={{ x: 2 }}'));
     assert.ok(result.includes('title="hello"'));
     assert.ok(result.includes(' disabled'));
-    assert.deepEqual(getElementProps(result, file, 1, col).props, read);
-    const withNew = editElementProps(src, file, 1, col, [
+    assert.deepEqual(
+      getElementProps({ source: result, file: file, line: 1, col: col }).props,
+      read,
+    );
+    const withNew = editElementProps({ source: src, file, line: 1, col }, [
       { key: 'onBlur', value: '(e) => {}', jsxExpression: true },
     ]);
     assert.ok(withNew.includes('onBlur={(e) => {}}'));
-    const bool = editElementProps(src, file, 1, col, [
+    const bool = editElementProps({ source: src, file, line: 1, col }, [
       { key: 'bordered', value: 'true', jsxExpression: true },
       { key: 'hoverable', value: '', jsxExpression: true },
       { key: 'onChange', value: '(event) => { }', jsxExpression: true },
@@ -673,7 +816,7 @@ test('antd React 物料：PascalCase 标签 + antd 具名导入', () => {
 test('antd 目录对齐 antdv 物料并生成可解析的 JSX 和完整导入', async () => {
   const catalog = antdReact();
   const all = items(catalog);
-  assert.equal(all.length, 72);
+  assert.equal(all.length, 86);
   assert.equal(new Set(all.map((item) => item.tag)).size, all.length);
   assert.deepEqual(
     catalog.groups.map((group) => group.group),
@@ -700,6 +843,12 @@ test('antd 目录对齐 antdv 物料并生成可解析的 JSX 和完整导入', 
     'a-input-search': 'Input.Search',
     'a-form-item': 'Form.Item',
     'a-qrcode': 'QRCode',
+    'a-splitter-panel': 'Splitter.Panel',
+    'a-float-button-group': 'FloatButton.Group',
+    'a-input-otp': 'Input.OTP',
+    'a-checkable-tag': 'Tag.CheckableTag',
+    'a-badge-ribbon': 'Badge.Ribbon',
+    'a-avatar-group': 'Avatar.Group',
   };
   for (const item of items(antdv())) {
     const tag =
@@ -719,10 +868,12 @@ test('antd 目录对齐 antdv 物料并生成可解析的 JSX 和完整导入', 
   for (const item of all) {
     const src = 'export default function App() { return <main></main>; }';
     const input = insertJsxComponent(
-      src,
-      'fixture.tsx',
-      1,
-      src.indexOf('<main>'),
+      {
+        source: src,
+        file: 'fixture.tsx',
+        line: 1,
+        col: src.indexOf('<main>'),
+      },
       item.tag,
       'inside',
       item.snippet,
@@ -852,10 +1003,7 @@ test('JSX 插入：before/after/inside 与 antd import 合并', async () => {
   ].join('\n');
   // inside：开标签 `>` 之后
   const inside = insertJsxComponent(
-    src,
-    'src/App.tsx',
-    4,
-    4,
+    { source: src, file: 'src/App.tsx', line: 4, col: 4 },
     'Card',
     'inside',
     '<Card title="卡片">内容</Card>',
@@ -868,10 +1016,7 @@ test('JSX 插入：before/after/inside 与 antd import 合并', async () => {
   );
   // before：目标行行首
   const before = insertJsxComponent(
-    src,
-    'src/App.tsx',
-    5,
-    6,
+    { source: src, file: 'src/App.tsx', line: 5, col: 6 },
     'Tag',
     'before',
     '<Tag>标签</Tag>',
@@ -882,10 +1027,7 @@ test('JSX 插入：before/after/inside 与 antd import 合并', async () => {
   );
   // after：元素结束后
   const after = insertJsxComponent(
-    src,
-    'src/App.tsx',
-    5,
-    6,
+    { source: src, file: 'src/App.tsx', line: 5, col: 6 },
     'Tag',
     'after',
     '<Tag>标签</Tag>',
@@ -896,7 +1038,10 @@ test('JSX 插入：before/after/inside 与 antd import 合并', async () => {
   );
   // 定位失败
   assert.equal(
-    insertJsxComponent(src, 'src/App.tsx', 99, 1, 'X', 'inside'),
+    insertJsxComponent(
+      { source: src, file: 'src/App.tsx', line: 99, col: 1 },
+      'X',
+    ),
     null,
   );
   // import 合并：已有 antd 具名导入 → 并入 Card
@@ -927,7 +1072,12 @@ test('JSX 子节点：读取、整体替换与自闭合展开', () => {
     '}',
   ].join('\n');
   // 读取：children 位于开标签 > 之后到 < 之前
-  const read = getJsxChildText(src, 'src/App.tsx', 3, 4);
+  const read = getJsxChildText({
+    source: src,
+    file: 'src/App.tsx',
+    line: 3,
+    col: 4,
+  });
   assert.ok(read, '应定位到 div');
   assert.ok(
     read.content.includes('<span>目标</span>'),
@@ -936,17 +1086,19 @@ test('JSX 子节点：读取、整体替换与自闭合展开', () => {
   assert.ok(read.content.includes('剩余文本'));
   // 整体替换
   const replaced = updateJsxChildText(
-    src,
-    'src/App.tsx',
-    3,
-    4,
+    { source: src, file: 'src/App.tsx', line: 3, col: 4 },
     '\n      <p>新的子节点</p>\n    ',
   );
   assert.ok(replaced.includes('<p>新的子节点</p>'));
   assert.ok(!replaced.includes('目标'), '旧子节点应被移除');
   assert.ok(replaced.includes('className="app"'), '开标签保留');
   // 替换后再读回一致
-  const again = getJsxChildText(replaced, 'src/App.tsx', 3, 4);
+  const again = getJsxChildText({
+    source: replaced,
+    file: 'src/App.tsx',
+    line: 3,
+    col: 4,
+  });
   assert.ok(again.content.includes('新的子节点'));
   // 自闭合：读为空、非空内容展开为配对标签
   const selfSrc = [
@@ -954,14 +1106,16 @@ test('JSX 子节点：读取、整体替换与自闭合展开', () => {
     '  return <Btn size="lg" />;',
     '}',
   ].join('\n');
-  const selfRead = getJsxChildText(selfSrc, 'src/App.tsx', 2, 10);
+  const selfRead = getJsxChildText({
+    source: selfSrc,
+    file: 'src/App.tsx',
+    line: 2,
+    col: 10,
+  });
   assert.ok(selfRead, '应定位到自闭合');
   assert.equal(selfRead.content, '');
   const expanded = updateJsxChildText(
-    selfSrc,
-    'src/App.tsx',
-    2,
-    10,
+    { source: selfSrc, file: 'src/App.tsx', line: 2, col: 10 },
     '\n  内容\n',
   );
   assert.ok(
@@ -972,13 +1126,37 @@ test('JSX 子节点：读取、整体替换与自闭合展开', () => {
   assert.ok(expanded.includes('内容'));
   const empty = 'const App = () => <div></div>';
   assert.equal(
-    updateJsxChildText(empty, 'App.tsx', 1, 18, 'hello'),
+    updateJsxChildText(
+      { source: empty, file: 'App.tsx', line: 1, col: 18 },
+      'hello',
+    ),
     'const App = () => <div>hello</div>',
   );
-  assert.equal(updateJsxChildText(empty, 'App.tsx', 1, 18, ''), empty);
+  assert.equal(
+    updateJsxChildText(
+      { source: empty, file: 'App.tsx', line: 1, col: 18 },
+      '',
+    ),
+    empty,
+  );
   // 自闭合 + 空内容：原样
-  assert.equal(updateJsxChildText(selfSrc, 'src/App.tsx', 2, 10, ''), selfSrc);
+  assert.equal(
+    updateJsxChildText(
+      { source: selfSrc, file: 'src/App.tsx', line: 2, col: 10 },
+      '',
+    ),
+    selfSrc,
+  );
   // 定位失败
-  assert.equal(getJsxChildText(src, 'src/App.tsx', 99, 1), null);
-  assert.equal(updateJsxChildText(src, 'src/App.tsx', 99, 1, 'x'), null);
+  assert.equal(
+    getJsxChildText({ source: src, file: 'src/App.tsx', line: 99, col: 1 }),
+    null,
+  );
+  assert.equal(
+    updateJsxChildText(
+      { source: src, file: 'src/App.tsx', line: 99, col: 1 },
+      'x',
+    ),
+    null,
+  );
 });

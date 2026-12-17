@@ -12,7 +12,8 @@ beforeEach(() => {
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
 it('按原值保存子节点文本不产生空的撤销记录', () => {
-  const source = 'const App = () => (\n  <main>\n    <h1>标题</h1>\n  </main>\n);\n';
+  const source =
+    'const App = () => (\n  <main>\n    <h1>标题</h1>\n  </main>\n);\n';
   fs.writeFileSync(path.join(root, 'App.tsx'), source);
   const request = {
     roots: [root],

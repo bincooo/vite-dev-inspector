@@ -1,8 +1,9 @@
-import type { ChildTextData } from '@vite-dev-inspector/shared';
+import type { ChildTextData } from '@vdi/shared';
 import { locateElement, openTagRange, replaceRange } from './template';
+import type { EditTarget } from './target';
 
-function childRange(source: string, file: string, line: number, col: number) {
-  const target = locateElement(source, file, line, col);
+function childRange(editTarget: EditTarget) {
+  const target = locateElement(editTarget);
   if (!target) return null;
   const range = openTagRange(target);
   if (!range) return null;
@@ -16,40 +17,28 @@ function childRange(source: string, file: string, line: number, col: number) {
   return { el, start, end: close < 0 ? -1 : target.start + close };
 }
 
-export function getChildText(
-  sfcSource: string,
-  filePath: string,
-  line: number,
-  col: number,
-): ChildTextData | null {
-  const range = childRange(sfcSource, filePath, line, col);
+export function getChildText(editTarget: EditTarget): ChildTextData | null {
+  const range = childRange(editTarget);
   if (!range) return null;
   const { start } = range;
   const end = Math.max(start, range.end);
-  return { content: sfcSource.slice(start, end), start, end };
+  return { content: editTarget.source.slice(start, end), start, end };
 }
 
 export function updateChildText(
-  sfcSource: string,
-  filePath: string,
-  line: number,
-  col: number,
+  editTarget: EditTarget,
   newContent: string,
 ): string | null {
-  const range = childRange(sfcSource, filePath, line, col);
+  const { source } = editTarget;
+  const range = childRange(editTarget);
   if (!range) return null;
   const { el, start, end } = range;
   if (el.isSelfClosing) {
     // 自闭合时 start 指向 /> 的 >，将 /> 整体展开为配对标签。
     return newContent
-      ? replaceRange(
-          sfcSource,
-          start - 1,
-          start + 1,
-          `>${newContent}</${el.tag}>`,
-        )
-      : sfcSource;
+      ? replaceRange(source, start - 1, start + 1, `>${newContent}</${el.tag}>`)
+      : source;
   }
-  if (end < start) return sfcSource;
-  return replaceRange(sfcSource, start, end, newContent);
+  if (end < start) return source;
+  return replaceRange(source, start, end, newContent);
 }

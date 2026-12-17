@@ -1,5 +1,5 @@
 /* 桌面：左侧停靠的物料库（如图），横向页签 + 三列磁贴，画布保持可见。 */
-.__vdi-drawer {
+.__vdi-panel {
   display: grid;
   left: 0;
   right: auto;
@@ -11,24 +11,24 @@
   grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
 }
 
-.__vdi-drawer-header {
+.__vdi-panel-header {
   grid-column: 1 / -1;
   /* 标题区上下不留额外内边距，沿用共享 header 的 --vdi-space-xs。 */
 }
 /* 提示行弱化：标题为主、提示为辅。 */
-.__vdi-drawer-hint {
+.__vdi-panel-hint {
   font-size: 11px;
   color: var(--vdi-faint);
 }
 /* 上/下/内部插入分段：与动作条入口、提示行同步一份方向状态。 */
-.__vdi-drawer-dir {
+.__vdi-panel-dir {
   grid-column: 1;
   grid-row: 2;
   display: flex;
   padding: 3px 0;
   border-bottom: 1px solid var(--vdi-line);
 }
-.__vdi-drawer-dir-btn {
+.__vdi-panel-dir-btn {
   flex: 1 1 0;
   display: flex;
   align-items: center;
@@ -43,19 +43,19 @@
   font-size: 12px;
   cursor: pointer;
 }
-.__vdi-drawer-dir-btn:last-child {
+.__vdi-panel-dir-btn:last-child {
   border-right: 0;
 }
-.__vdi-drawer-dir-btn:hover {
+.__vdi-panel-dir-btn:hover {
   background: var(--vdi-soft);
 }
-.__vdi-drawer-dir-btn--active,
-.__vdi-drawer-dir-btn--active:hover {
+.__vdi-panel-dir-btn--active,
+.__vdi-panel-dir-btn--active:hover {
   background: var(--vdi-solid);
   color: var(--vdi-on-dark);
   font-weight: 600;
 }
-.__vdi-drawer-tabs {
+.__vdi-panel-tabs {
   grid-column: 1;
   grid-row: 4;
   display: flex;
@@ -67,7 +67,7 @@
   border-bottom: 1px solid var(--vdi-line);
 }
 
-.__vdi-drawer-tab {
+.__vdi-panel-tab {
   display: flex;
   flex: none;
   align-items: center;
@@ -78,52 +78,52 @@
   color: var(--vdi-ink-soft);
 }
 
-.__vdi-drawer-tab:hover {
+.__vdi-panel-tab:hover {
   background: var(--vdi-mute);
 }
-.__vdi-drawer-tab--active,
-.__vdi-drawer-tab--active:hover {
+.__vdi-panel-tab--active,
+.__vdi-panel-tab--active:hover {
   background: var(--vdi-solid);
   color: var(--vdi-on-dark);
   font-weight: 600;
 }
 
-.__vdi-drawer-tab-name,
-.__vdi-drawer-item-tag {
+.__vdi-panel-tab-name,
+.__vdi-panel-item-tag {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.__vdi-drawer-search {
+.__vdi-panel-search {
   grid-column: 1;
   grid-row: 3;
 }
-.__vdi-drawer-list {
+.__vdi-panel-list {
   grid-column: 1;
   grid-row: 5;
 }
-.__vdi-drawer-footer {
+.__vdi-panel-footer {
   grid-column: 1;
   grid-row: 6;
 }
-.__vdi-drawer-footer:empty {
+.__vdi-panel-footer:empty {
   display: none;
 }
-.__vdi-drawer-list {
+.__vdi-panel-list {
   display: grid;
   align-content: start;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--vdi-space-sm);
-  /* 底部留白加倍，末行磁贴不贴抽屉底缘。 */
+  /* 底部留白加倍，末行磁贴不贴面板底缘。 */
   padding: 0 var(--vdi-pad) var(--vdi-space-lg);
 }
 
-.__vdi-drawer-empty,
-.__vdi-drawer-group {
+.__vdi-panel-empty,
+.__vdi-panel-group {
   grid-column: 1 / -1;
 }
-.__vdi-drawer-group {
+.__vdi-panel-group {
   /* 加上网格行距，距上一组 24px，距本组第一行 8px；滚动时吸顶。 */
   position: sticky;
   top: 0;
@@ -135,11 +135,11 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.__vdi-drawer-group:first-child {
+.__vdi-panel-group:first-child {
   padding-top: 0;
 }
 
-.__vdi-drawer-item {
+.__vdi-panel-item {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -151,7 +151,7 @@
   background: var(--vdi-soft);
 }
 
-.__vdi-drawer-item::after {
+.__vdi-panel-item::after {
   content: '+';
   position: absolute;
   top: var(--vdi-space-sm);
@@ -161,8 +161,8 @@
   color: var(--vdi-muted);
 }
 
-.__vdi-drawer-item-icon,
-.__vdi-drawer-tab-icon {
+.__vdi-panel-item-icon,
+.__vdi-panel-tab-icon {
   display: grid;
   place-items: center;
   flex: none;
@@ -172,30 +172,30 @@
   /* 图标跟随文字颜色，由黑白灰调色板统一着色，不用 filter 处理。 */
 }
 
-.__vdi-drawer-item-icon .__vdi-icon {
+.__vdi-panel-item-icon .__vdi-icon {
   width: 1em;
   height: 1em;
 }
-.__vdi-drawer-item-text {
+.__vdi-panel-item-text {
   width: 100%;
 }
-.__vdi-drawer-item-label {
+.__vdi-panel-item-label {
   font-weight: 600;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.__vdi-drawer-item-tag {
+.__vdi-panel-item-tag {
   display: block;
   font: 11px/16px var(--vdi-mono);
   color: var(--vdi-muted);
 }
 
-.__vdi-drawer-item:hover,
-.__vdi-drawer-item:focus-visible {
+.__vdi-panel-item:hover,
+.__vdi-panel-item:focus-visible {
   background: var(--vdi-solid);
   color: var(--vdi-on-dark);
 }
-.__vdi-drawer-item:is(:hover, :focus-visible) .__vdi-drawer-item-tag,
-.__vdi-drawer-item:is(:hover, :focus-visible)::after {
+.__vdi-panel-item:is(:hover, :focus-visible) .__vdi-panel-item-tag,
+.__vdi-panel-item:is(:hover, :focus-visible)::after {
   color: var(--vdi-on-dark-dim);
 }

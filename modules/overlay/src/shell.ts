@@ -1,7 +1,8 @@
-import { state, syncPageLayout } from './state';
+import { state } from './state';
+import { syncPageLayout } from './layout';
 import type { DropDirection } from './state';
 import type { Position } from './position';
-import { createElement } from './dom';
+import { el } from './ui/element';
 import { glyph } from './glyph';
 import { dismissPanel, initPropPanel, openPanelData } from './panel';
 import {
@@ -11,6 +12,7 @@ import {
 } from './panel/comp-panel';
 import { openCodePanelData } from './panel/code-panel';
 import { openChildPanelData } from './panel/child-panel';
+import { surface, surfaceVisible } from './panel/registry';
 
 /**
  * 外壳桥：审查区 iframe 内的 content 实例通过 parent.__vdi_shell__
@@ -27,7 +29,7 @@ export interface ReviewShell {
   /** 菜单开关的关闭分支：隐藏属性面板（propHidden 拦回显）。 */
   hidePanel(): void;
   openCodePanel(pos: Position): void;
-  /** 元素双击：打开底部子节点编辑抽屉。 */
+  /** 元素双击：打开底部子节点编辑面板。 */
   openChildPanel(pos: Position): void;
   /** 插入入口：组件面板按当前选中位置插入。 */
   openComponentPanel(direction: DropDirection): void;
@@ -43,33 +45,20 @@ export interface ReviewShell {
   refreshHistory(): void;
 }
 
+/** 外壳侧实现的可选处理器：顶层交互由 events 注册，避免 shell ↔ inspector 循环依赖。 */
+type ShellHandlers = Pick<
+  ReviewShell,
+  'toggle' | 'escape' | 'undo' | 'redo' | 'refreshHistory'
+>;
+
 declare global {
   var __vdi_shell__: ReviewShell | undefined;
 }
 
-/** 顶层交互由 events 注册，避免 shell ↔ inspector 循环依赖。 */
-let onToggle: (() => void) | null = null;
-let onEscape: (() => void) | null = null;
-let onUndo: (() => void) | null = null;
-let onRedo: (() => void) | null = null;
-let onRefreshHistory: (() => void) | null = null;
+let handlers: Partial<ShellHandlers> = {};
 
-export function setShellHandlers(handlers: {
-  toggle: () => void;
-  escape: () => void;
-  undo: () => void;
-  redo: () => void;
-  refreshHistory: () => void;
-}): void {
-  onToggle = handlers.toggle;
-  onEscape = handlers.escape;
-  onUndo = handlers.undo;
-  onRedo = handlers.redo;
-  onRefreshHistory = handlers.refreshHistory;
-}
-
-function propPanelVisible(): boolean {
-  return !!state.propPanel && state.propPanel.style.display !== 'none';
+export function setShellHandlers(next: ShellHandlers): void {
+  handlers = next;
 }
 
 /** content 形态下的外壳句柄；无外壳（手填参数）时回退本地行为。 */
@@ -79,29 +68,30 @@ export function contentShell(): ReviewShell | null {
   return parent.__vdi_shell__ ?? null;
 }
 
+/** 取消选中：清掉插入目标，避免组件面板按过期位置插入。 */
+function clearSelection(): void {
+  state.panelData = {
+    rootIndex: 0,
+    file: '',
+    line: 0,
+    col: 0,
+    tag: '',
+    entries: [],
+  };
+  initPropPanel();
+}
+
 function installShellBridge(): void {
   if (globalThis.__vdi_shell__) return;
   globalThis.__vdi_shell__ = {
-    toggle: () => onToggle?.(),
-    escape: () => onEscape?.(),
+    toggle: () => handlers.toggle?.(),
+    escape: () => handlers.escape?.(),
     select: (pos, tag) => {
       if (!state.inspecting) return;
-      if (pos && tag) {
-        // 选中元素：插入方向回默认「内部」（新元素进被选容器）。
-        resetInsertDirection();
-        openPanelData(pos, tag);
-      } else {
-        // 取消选中同时清掉插入目标，避免组件面板按过期位置插入。
-        state.panelData = {
-          rootIndex: 0,
-          file: '',
-          line: 0,
-          col: 0,
-          tag: '',
-          entries: [],
-        };
-        initPropPanel();
-      }
+      if (!pos || !tag) return clearSelection();
+      // 选中元素：插入方向回默认「内部」（新元素进被选容器）。
+      resetInsertDirection();
+      openPanelData(pos, tag);
     },
     // 该 RPC 只服务内容实例的菜单「编辑属性」打开分支：恢复被取消勾选的面板。
     openPanel: (pos, tag) => openPanelData(pos, tag, true),
@@ -111,13 +101,13 @@ function installShellBridge(): void {
     openComponentPanel: (direction) => openComponentPanel(direction),
     toggleComponentPanel: () => toggleComponentPanel(),
     states: () => ({
-      componentPanel: !!state.componentPanel,
-      props: propPanelVisible(),
+      componentPanel: !!surface('componentPanel'),
+      props: surfaceVisible('propPanel'),
     }),
     syncPath: () => syncPath(),
-    undo: () => onUndo?.(),
-    redo: () => onRedo?.(),
-    refreshHistory: () => onRefreshHistory?.(),
+    undo: () => handlers.undo?.(),
+    redo: () => handlers.redo?.(),
+    refreshHistory: () => handlers.refreshHistory?.(),
   };
 }
 
@@ -130,58 +120,67 @@ function syncPath(): void {
     const loc = state.frameEl.contentWindow?.location;
     if (!loc) return;
     // 展示用路径隐去审查标记，只留应用自身的 pathname+search。
-    const u = new URL(loc.href);
-    u.searchParams.delete('__vdi_frame');
-    pathText.textContent = u.pathname + u.search;
+    const url = new URL(loc.href);
+    url.searchParams.delete('__vdi_frame');
+    pathText.textContent = url.pathname + url.search;
   } catch {
     /* 极端跨源场景：保留既有文本。 */
   }
 }
 
+const CANVAS_MODES = [
+  ['pc', 'PC'],
+  ['ipad', 'iPad'],
+  ['phone', 'Phone'],
+] as const;
+
 /** 画布模式分段（PC/iPad/Phone）：切换审查区画布几何，随 strip 重建恢复选中态。 */
 function installCanvasModes(): HTMLElement {
-  const group = createElement('div', '__vdi-canvas-modes');
-  const modes = [
-    ['pc', 'PC'],
-    ['ipad', 'iPad'],
-    ['phone', 'Phone'],
-  ] as const;
-  const sync = () => {
-    for (const btn of group.querySelectorAll<HTMLButtonElement>('button'))
+  const sync = (group: HTMLElement) => {
+    for (const btn of group.querySelectorAll<HTMLButtonElement>('button')) {
       btn.classList.toggle(
         '__vdi-canvas-mode-btn--active',
         btn.dataset.mode === state.canvasMode,
       );
+    }
   };
-  for (const [mode, label] of modes) {
-    const btn = createElement('button', '__vdi-canvas-mode-btn', label);
-    btn.type = 'button';
-    btn.dataset.mode = mode;
-    btn.title = `画布：${label}`;
-    btn.onclick = () => {
+  const group = el('div', { cls: '__vdi-canvas-modes' });
+  for (const [mode, label] of CANVAS_MODES) {
+    const btn = el('button', {
+      cls: '__vdi-canvas-mode-btn',
+      text: label,
+      attrs: { 'data-mode': mode, title: `画布：${label}` },
+    });
+    btn.addEventListener('click', () => {
       if (state.canvasMode === mode) return;
       state.canvasMode = mode;
-      sync();
+      sync(group);
       syncPageLayout();
-    };
+    });
     group.append(btn);
   }
-  sync();
+  sync(group);
   return group;
 }
 
 function installPathStrip(frame: HTMLIFrameElement): void {
-  const strip = createElement('div', '__vdi-path-strip __vdi-ui');
-  const text = createElement('span', '__vdi-path-strip-path');
-  const refresh = createElement('button', '__vdi-path-refresh');
-  refresh.type = 'button';
-  refresh.title = '刷新审查区';
-  refresh.setAttribute('aria-label', '刷新审查区');
-  refresh.append(glyph('refresh'));
-  refresh.onclick = () => state.frameEl?.contentWindow?.location.reload();
-  strip.append(text);
-  if (state.platform !== 'uni') strip.append(installCanvasModes());
-  strip.append(refresh);
+  const text = el('span', '__vdi-path-strip-path');
+  const refresh = el('button', {
+    cls: '__vdi-path-refresh',
+    attrs: { title: '刷新审查区', 'aria-label': '刷新审查区' },
+    children: [glyph('refresh')],
+  });
+  refresh.addEventListener('click', () =>
+    state.frameEl?.contentWindow?.location.reload(),
+  );
+  const strip = el('div', {
+    cls: '__vdi-path-strip',
+    children: [
+      text,
+      state.platform === 'uni' ? null : installCanvasModes(),
+      refresh,
+    ],
+  });
   document.body.appendChild(strip);
   state.pathStrip = strip;
   pathText = text;
@@ -198,12 +197,13 @@ const hiddenHostApps = new Map<
 function hideHostApp(): void {
   const roots = new Set<HTMLElement>();
   // Vue 和 uni 使用 data-v-app，React 挂载容器带 React 内部标记。
-  for (const el of document.querySelectorAll<HTMLElement>('body *')) {
+  for (const node of document.querySelectorAll<HTMLElement>('body *')) {
     if (
-      el.matches('[data-v-app]') ||
-      Object.keys(el).some((key) => key.startsWith('__reactContainer$'))
-    )
-      roots.add(el);
+      node.matches('[data-v-app]') ||
+      Object.keys(node).some((key) => key.startsWith('__reactContainer$'))
+    ) {
+      roots.add(node);
+    }
   }
   // 尚未挂载完成时也隐藏常见根容器。
   const fallback = document.getElementById(
@@ -234,9 +234,11 @@ export function enterReviewFrame(): void {
   if (state.frameEl) return;
   installShellBridge();
   hideHostApp();
-  const frame = document.createElement('iframe');
-  frame.className = '__vdi-review-frame';
-  frame.setAttribute('title', '页面审查区');
+  const frame = el('iframe', {
+    ui: false,
+    cls: '__vdi-review-frame',
+    attrs: { title: '页面审查区' },
+  });
   const url = new URL(window.location.href);
   url.searchParams.set('__vdi_frame', '1');
   frame.src = url.href;

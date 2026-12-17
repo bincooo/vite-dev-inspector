@@ -1,4 +1,4 @@
-import { createElement } from './dom';
+import { el } from './ui/element';
 
 // 内置操作用同一套线框图标，不受系统 emoji 字体或外部图标服务影响。
 // 物料库和扩展按钮提供的图标仍由 icon.ts 渲染。
@@ -27,6 +27,9 @@ const paths = {
   save: 'M3 3h14l4 4v14H3zM8 3v6h8V3M8 21v-7h8v7',
   expand: 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
   restore: 'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6',
+  // git 分支：左竖干连接上下两个节点，右上节点用一段弧接到竖干（24 格坐标）。
+  branch:
+    'M7 8v8M17 8v2a5 5 0 0 1-5 5H7M7 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M17 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M7 16a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5',
 };
 
 export type Glyph = keyof typeof paths;
@@ -43,11 +46,20 @@ export function glyph(name: Glyph) {
   return svg;
 }
 
+/** 图标 + 文案：保存 / 取消这类按钮的统一写法（避免各处 replaceChildren 拼装）。 */
+export function setIconLabel(
+  node: HTMLElement,
+  name: Glyph,
+  label: string,
+): void {
+  node.replaceChildren(glyph(name), label);
+}
+
 /** 仅图标的按钮保留悬停提示及读屏名称。 */
 export function iconButton(css: string, name: Glyph, title: string) {
-  const button = createElement('button', css);
-  button.title = title;
-  button.setAttribute('aria-label', title);
-  button.appendChild(glyph(name));
-  return button;
+  return el('button', {
+    cls: css,
+    attrs: { title, 'aria-label': title },
+    children: [glyph(name)],
+  });
 }

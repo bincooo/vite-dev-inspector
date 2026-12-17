@@ -5,7 +5,7 @@ export default defineConfig({
   build: {
     lib: {
       entry: 'src/index.ts',
-      name: 'ViteDevInspectorOverlay',
+      name: 'VdiOverlay',
       formats: ['iife'],
       fileName: () => 'overlay.iife.js',
     },

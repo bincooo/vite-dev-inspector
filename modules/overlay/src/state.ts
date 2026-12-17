@@ -5,7 +5,7 @@ import type {
   InspectEvent,
   MoveDirection,
   SelectEvent,
-} from '@vite-dev-inspector/shared';
+} from '@vdi/shared';
 
 declare global {
   var __DEV_INSPECTOR_CFG__: ClientCfg;
@@ -16,7 +16,14 @@ export const clientConfig: ClientCfg = window.__DEV_INSPECTOR_CFG__;
 /** 拖拽放置方向（占目标元素盒的 Y 三分位） */
 export type DropDirection = MoveDirection;
 
-/** 全局可变状态 — 各模块通过 state.xxx 读写 */
+/**
+ * 全局可变状态。
+ *
+ * 只放「数据」，不放布局计算与 DOM 拼装：
+ *   - 页面让位 / 画布几何 → `layout.ts`
+ *   - 面板根节点读写 → `panel/registry.ts`
+ *   - 元素创建 → `ui/element.ts`
+ */
 export const state = {
   /** 由页面配置注入（各平台插件写入 window.__DEV_INSPECTOR_CFG__.platform）。 */
   platform: clientConfig.platform ?? 'vue',
@@ -81,7 +88,7 @@ export const state = {
 
   /** 「编辑代码」面板（与组件面板并存的第二个右侧滑出面板）。 */
   codePanel: null as HTMLDivElement | null,
-  /** 「子节点」编辑面板：底部抽屉，双击元素时打开，与代码面板互斥。 */
+  /** 「子节点」编辑面板：底部浮层，双击元素时打开，与代码面板互斥。 */
   childPanel: null as HTMLDivElement | null,
   /** 面板宽度，跨打开会话保留（结束拖动时写回）。 */
   codePanelWidth: 576,
@@ -126,114 +133,3 @@ export const state = {
   /** 组件面板的插入方向（上/下/内部）：入口按钮、面板分段与插入动作共用一份状态。 */
   insertDirection: 'inside' as DropDirection,
 };
-
-/** 选中框旁的 5 个动作按钮 + 任意已注册的工具按钮：getter 数组，每次访问都拿最新引用。 */
-export function actionButtons(): (HTMLElement | null)[] {
-  return [
-    state.deleteButton,
-    state.copyButton,
-    state.parentButton,
-    state.insertBeforeButton,
-    state.insertAfterButton,
-    ...state.toolButtonsEls,
-  ];
-}
-
-/** 并列布局：面板停靠时页面容器让出宽度；窄屏放不下时回退为层叠。 */
-export function syncPageLayout(): void {
-  // 内容实例（审查区 iframe 内）：布局完全由外壳的 iframe 内缩决定，自身不动页面。
-  if (state.mode === 'content') return;
-  const body = document.body;
-  // 外壳形态：页面在 iframe 内自滚动，滚动条留在审查区右缘（不贴属性面板右侧），
-  // 外壳自身锁定滚动，避免宿主内容在面板缝隙里被滚走。
-  if (state.frameEl) {
-    body.style.overflow = state.inspecting ? 'hidden' : '';
-    const left = state.componentPanel?.getBoundingClientRect().width ?? 0;
-    let right = 0;
-    // 代码面板是浮层（z 9999 > 画布 9990）：不参与让位，画布保持原宽。
-    if (state.propPanel && state.propPanel.style.display !== 'none')
-      right =
-        state.propPanel
-          .querySelector('.__vdi-prop-card')
-          ?.getBoundingClientRect().width ?? 0;
-    else if (state.attrPanel)
-      right = state.attrPanel.getBoundingClientRect().width;
-    // 顶栏 36 + 路径条 24：让位下限随之收窄，保证三列布局下滚动条仍归审查区。
-    const fits = left + right + 140 <= window.innerWidth;
-    const insetLeft = fits && left ? left : 0;
-    const insetRight = fits && right ? right : 0;
-    // 画布几何：pc 铺满让位列；ipad/phone 按设备逻辑分辨率渲染，
-    // 列内等比 scale 缩放居中（内容按真实设备尺寸布局，视觉不溢出）。
-    const colLeft = insetLeft;
-    const colWidth = window.innerWidth - insetLeft - insetRight;
-    const availHeight = window.innerHeight - 60;
-    let frameLeft = insetLeft;
-    let frameTop = 60;
-    let frameWidth = colWidth;
-    let frameHeight = availHeight;
-    let scale = 1;
-    if (state.platform !== 'uni' && state.canvasMode !== 'pc') {
-      const size =
-        state.canvasMode === 'ipad' ? { w: 820, h: 1180 } : { w: 390, h: 844 };
-      frameWidth = size.w;
-      frameHeight = size.h;
-      scale = Math.min(colWidth / size.w, availHeight / size.h, 1);
-      frameLeft = colLeft + (colWidth - size.w * scale) / 2;
-      frameTop = 60 + (availHeight - size.h * scale) / 2;
-    }
-    const visualWidth = frameWidth * scale;
-    // 插件图层贴画布（非 pc 时画布不再贴住面板分界；按视觉几何）。
-    syncCanvasVars(frameLeft, window.innerWidth - (frameLeft + visualWidth));
-    // iframe 是替换元素：left/right 拉伸不生效，必须给显式宽度。
-    state.frameEl.style.top = `${frameTop}px`;
-    state.frameEl.style.left = `${frameLeft}px`;
-    state.frameEl.style.width = `${frameWidth}px`;
-    state.frameEl.style.height = `${frameHeight}px`;
-    state.frameEl.style.transform = scale === 1 ? '' : `scale(${scale})`;
-    // 路径条始终贴审查区列（inset 几何），不随画布模式缩放/居中变化。
-    if (state.pathStrip) {
-      state.pathStrip.style.left = `${insetLeft}px`;
-      state.pathStrip.style.width = `${colWidth}px`;
-      state.pathStrip.style.right = '';
-    }
-    return;
-  }
-  body.style.overflow = '';
-  // 顶栏整宽贴顶，画布在审查中整体下移 36px 让位（并列平铺）。
-  body.style.paddingTop = state.inspecting ? '36px' : '';
-  const left = state.componentPanel?.getBoundingClientRect().width ?? 0;
-  let right = 0;
-  // 代码面板浮层化：单文档形态同样不挤压页面。
-  if (state.propPanel && state.propPanel.style.display !== 'none')
-    right =
-      state.propPanel.querySelector('.__vdi-prop-card')?.getBoundingClientRect()
-        .width ?? 0;
-  else if (state.attrPanel)
-    right = state.attrPanel.getBoundingClientRect().width;
-  const fits = left + right + 140 <= window.innerWidth;
-  const insetLeft = fits && left ? left : 0;
-  const insetRight = fits && right ? right : 0;
-  body.style.paddingLeft = insetLeft ? `${insetLeft}px` : '';
-  body.style.paddingRight = insetRight ? `${insetRight}px` : '';
-  syncCanvasVars(insetLeft, insetRight);
-}
-
-/** 画布让位几何 → CSS 变量，center 插件图层据此贴住画布左下/右下。 */
-function syncCanvasVars(left: number, right: number): void {
-  const root = document.documentElement.style;
-  root.setProperty('--vdi-canvas-left', `${left}px`);
-  root.setProperty('--vdi-canvas-right', `${right}px`);
-}
-
-/** 代码面板打开时属性栏让位（attr 面板与属性面板并存，不参与让位）。 */
-export function hidePropPanel(): void {
-  if (state.propPanel) state.propPanel.style.display = 'none';
-  syncPageLayout();
-}
-
-export function restorePropPanel(): void {
-  // 菜单关闭（propHidden）与代码面板开启期间不回显。
-  if (state.propPanel && !state.propHidden && !state.codePanel)
-    state.propPanel.style.display = '';
-  syncPageLayout();
-}

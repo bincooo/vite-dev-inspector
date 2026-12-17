@@ -1,4 +1,4 @@
-/** MCP 服务配置：viteDevInspector({ mcpServer: { enabled, uuid, ... } })。 */
+/** MCP 服务配置：inspector({ mcpServer: { enabled, uuid, ... } })。 */
 export interface McpServerOptions {
   /** 启用 MCP 端点（仅 dev） @default false */
   enabled?: boolean;

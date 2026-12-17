@@ -1,5 +1,6 @@
 import { baseParse, NodeTypes, type ElementNode } from '@vue/compiler-core';
 import { parseSFC } from './compiler';
+import type { EditTarget, Point } from './target';
 
 /** 节点坐标相对 template.content；start / end 则是整份 SFC 的字符偏移。 */
 export interface LocatedElement {
@@ -21,8 +22,7 @@ export function parseTemplate(source: string, filePath: string) {
 
 export function findElement(
   template: ReturnType<typeof parseTemplate>,
-  line: number,
-  col: number,
+  { line, col }: Point,
 ): LocatedElement | null {
   if (!template) return null;
   const astLine = line - template.origin.line + 1;
@@ -40,13 +40,9 @@ export function findElement(
   return null;
 }
 
-export function locateElement(
-  source: string,
-  filePath: string,
-  line: number,
-  col: number,
-) {
-  return findElement(parseTemplate(source, filePath), line, col);
+/** 解析整份源码并定位元素：单次编辑的常用入口。 */
+export function locateElement(target: EditTarget): LocatedElement | null {
+  return findElement(parseTemplate(target.source, target.file), target);
 }
 
 /** 从最后一个属性之后找结束符，避开 `@click="() => ..."` 等属性值内的 >。 */

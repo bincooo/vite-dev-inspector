@@ -27,7 +27,10 @@ it.each([
     componentEntries: [],
     body: { file: `r0:${file}:3:${col}`, line: 3, col },
   };
-  expect(editorRoutes['/duplicateElement'](request)).toEqual({ success: true, changed: true });
+  expect(editorRoutes['/duplicateElement'](request)).toEqual({
+    success: true,
+    changed: true,
+  });
   const out = fs.readFileSync(path.join(root, file), 'utf8');
   expect(out.match(/<Button>/g)).toHaveLength(2);
 });

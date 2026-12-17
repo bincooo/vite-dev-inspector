@@ -1,13 +1,10 @@
 import type { Plugin } from 'vite';
 import { parse, compileTemplate } from '@vue/compiler-sfc';
-import { createDevServer } from '@vite-dev-inspector/client';
-import {
-  createInspectorPlugin,
-  type DevInspectorOptions,
-} from '@vite-dev-inspector/client';
+import { createDevServer } from '@vdi/client';
+import { createInspectorPlugin, type InspectorOptions } from '@vdi/client';
 
 /** Vue 3 / PC 使用 ESM 编译器，审查界面挂到页面 body。 */
-export function viteDevInspector(opts: DevInspectorOptions = {}): Plugin {
+export function inspector(opts: InspectorOptions = {}): Plugin {
   return createInspectorPlugin(opts, {
     platform: 'vue',
     name: 'vite-dev-inspector',
@@ -17,4 +14,4 @@ export function viteDevInspector(opts: DevInspectorOptions = {}): Plugin {
   });
 }
 
-export default viteDevInspector;
+export default inspector;

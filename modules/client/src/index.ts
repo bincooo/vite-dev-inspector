@@ -20,12 +20,15 @@ export type {
   MoveDirection,
   SfcBlockKind,
   SfcBlock,
+  EditTarget,
+  Point,
+  SourceFile,
 } from './editor';
 export { createDevServer } from './server';
 export { writeTracked, undo, redo, getHistory } from './history';
 export type { Snapshot, HistoryEntry, HistoryResult } from './history';
 
-// 原 @vite-dev-inspector/pluginkit 已并入本包：Vite 插件骨架、配置序列化、
+// 原 @vdi/pluginkit 已并入本包：Vite 插件骨架、配置序列化、
 // 组件物料扫描、SFC/JSX 变换与 overlay 脚本加载，与各平台插件共用。
 export {
   DEFAULT_OPTIONS,
@@ -48,7 +51,7 @@ export type {
   PluginMeta,
   PluginSkeletonConfig,
   PluginRegistry,
-  DevInspectorOptions,
+  InspectorOptions,
   ScanStore,
   SfcParser,
   ResolvedInspectorOptions,

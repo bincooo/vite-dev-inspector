@@ -1,11 +1,8 @@
-import type {
-  SfcBlockKind,
-  SfcBlock,
-  SfcBlocks,
-} from '@vite-dev-inspector/shared';
+import type { SfcBlockKind, SfcBlock, SfcBlocks } from '@vdi/shared';
 import type { SFCBlock as CompilerBlock } from '@vue/compiler-sfc';
 import { parseSFC } from './compiler';
 import { replaceRange } from './template';
+import type { SourceFile } from './target';
 
 /** 优先编辑 script setup 和第一个 style。即使其他块报错，也保留可定位的块。 */
 function parseBlocks(source: string, filePath: string) {
@@ -34,11 +31,11 @@ function locateBlock(
   };
 }
 
-export function getSfcBlocks(sfcSource: string, filePath: string): SfcBlocks {
-  const parsed = parseBlocks(sfcSource, filePath);
+export function getSfcBlocks({ source, file }: SourceFile): SfcBlocks {
+  const parsed = parseBlocks(source, file);
   const result: SfcBlocks = {};
   for (const kind of ['script', 'style'] as const) {
-    const block = locateBlock(sfcSource, kind, parsed[kind]);
+    const block = locateBlock(source, kind, parsed[kind]);
     if (block) result[kind] = block;
   }
   return result;
@@ -58,20 +55,19 @@ export function createSfcBlock(
 }
 
 export function updateSfcBlock(
-  sfcSource: string,
-  filePath: string,
+  { source, file }: SourceFile,
   kind: SfcBlockKind,
   newContent: string,
   createOpts?: { scoped?: boolean },
 ): string {
   // 同一次解析同时提供区间和属性，不再调用 getSfcBlocks 后重新解析。
-  const block = parseBlocks(sfcSource, filePath)[kind];
-  const target = locateBlock(sfcSource, kind, block);
+  const block = parseBlocks(source, file)[kind];
+  const target = locateBlock(source, kind, block);
   if (!block || !target)
-    return createSfcBlock(sfcSource, kind, newContent, createOpts);
+    return createSfcBlock(source, kind, newContent, createOpts);
   const attrs = Object.entries(block.attrs)
     .map(([key, value]) => (value === true ? ` ${key}` : ` ${key}="${value}"`))
     .join('');
   const replacement = `<${kind}${attrs}>${newContent}</${kind}>`;
-  return replaceRange(sfcSource, target.start, target.end, replacement);
+  return replaceRange(source, target.start, target.end, replacement);
 }

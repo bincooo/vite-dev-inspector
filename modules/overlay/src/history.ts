@@ -2,7 +2,7 @@ import { state } from './state';
 import { post } from './api';
 import { logInfo, apiError, errMsg, showInfo } from './toast';
 import type { ReviewShell } from './shell';
-import type { HistoryResult, HistoryCounts } from '@vite-dev-inspector/shared';
+import type { HistoryResult, HistoryCounts } from '@vdi/shared';
 
 const labels: Record<string, string> = {
   'update-props': '更新属性',

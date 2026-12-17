@@ -1,7 +1,7 @@
 /**
  * 兼容层：window.__vdi_plugins__ 的老插件 API。
  *
- * 真正的注册表在 @vite-dev-inspector/runtime 的 PluginManager 里；这里只做
+ * 真正的注册表在 @vdi/runtime 的 PluginManager 里；这里只做
  * 两件事：
  *   1. 把老式 `(ctx, options) => { init, destroy }` 工厂适配成内核 Plugin；
  *   2. 保留 pluginName / options.key / 同名覆盖 / head 骨架 pending 冲刷的语义。
@@ -13,7 +13,7 @@ import type {
   Plugin as RuntimePlugin,
   PluginConfig,
   PluginContext as RuntimePluginContext,
-} from '@vite-dev-inspector/runtime';
+} from '@vdi/runtime';
 import type { Glyph } from './glyph';
 import { getEngine } from './engine/instance';
 import {

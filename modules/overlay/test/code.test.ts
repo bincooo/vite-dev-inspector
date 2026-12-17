@@ -61,16 +61,16 @@ it('缺少 style 时显示 scoped 选项，新建块沿用当前文件和选择�
   );
   openCodePanel(target());
   await flush();
-  const drawer = state.codePanel!;
+  const panel = state.codePanel!;
   expect(views.map((view) => view.getValue())).toEqual(['const n = 1', '']);
-  const scoped = drawer.querySelector<HTMLInputElement>(
+  const scoped = panel.querySelector<HTMLInputElement>(
     '.__vdi-code-scoped-input',
   )!;
   expect(scoped.parentElement?.style.display).not.toBe('none');
   expect(scoped.checked).toBe(true);
   scoped.click();
   views[1].setValue('p { color: red; }');
-  drawer.querySelectorAll<HTMLButtonElement>('.__vdi-code-save-btn')[1].click();
+  panel.querySelectorAll<HTMLButtonElement>('.__vdi-code-save-btn')[1].click();
   expect(calls[1]).toEqual([
     '/updateBlock',
     {
@@ -82,7 +82,7 @@ it('缺少 style 时显示 scoped 选项，新建块沿用当前文件和选择�
   ]);
 });
 
-it('Monaco 还没加载时禁止保存，关闭后不再为已移除的抽屉创建视图', async () => {
+it('Monaco 还没加载时禁止保存，关闭后不再为已移除的面板创建视图', async () => {
   const { load, editor } = stubMonaco();
   let finish!: (value: monaco.MonacoAPI) => void;
   const pending = new Promise<monaco.MonacoAPI>((resolve) => {
@@ -129,14 +129,14 @@ it('React 源文件不创建 CSS 面板或分隔条，也不再嵌入子节点�
   );
   openCodePanel(target('r0:App.tsx:2:3'));
   await flush();
-  const drawer = state.codePanel!;
+  const panel = state.codePanel!;
   expect(
-    [...drawer.querySelectorAll('.__vdi-code-block-title')].map(
+    [...panel.querySelectorAll('.__vdi-code-block-title')].map(
       (e) => e.textContent,
     ),
   ).toEqual(['Script']);
-  expect(drawer.querySelector('.__vdi-code-splitter')).toBeNull();
-  expect(drawer.querySelector('.__vdi-code-edit-btn')).toBeNull();
+  expect(panel.querySelector('.__vdi-code-splitter')).toBeNull();
+  expect(panel.querySelector('.__vdi-code-edit-btn')).toBeNull();
   expect(views.map((view) => view.getValue())).toEqual([
     'const App = () => <div />;',
   ]);
