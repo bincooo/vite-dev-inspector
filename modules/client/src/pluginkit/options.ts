@@ -228,8 +228,8 @@ export const DEFAULT_OPTIONS: Required<
   editor: 'vscode',
   shortcut: { altKey: true, shiftKey: true, code: 'KeyI' },
   toggleBtn: true,
-  componentPanel: true,
-  propPanel: true,
+  componentPanel: false,
+  propPanel: false,
   plugins: [],
   expressionPlugins: [],
 };

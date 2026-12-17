@@ -25,8 +25,8 @@ export default defineConfig({
       toggleBtn: true,
 
       // 进入审查时默认勾选显示的面板（与右键菜单里的同名开关是同一个状态）
-      componentPanel: true, // 物料（组件）面板
-      propPanel: true, // 属性面板
+      // componentPanel: true, // 物料（组件）面板
+      // propPanel: true, // 属性面板
 
       // 插件 —— 物料工厂与自定义插件工厂混排，只需 append 工厂调用。
       // 物料（组件面板条目）：antd() 返回 entry；
@@ -46,7 +46,5 @@ export default defineConfig({
   ],
   server: {
     host: '0.0.0.0',
-    // 预览/反向代理域名不是 localhost，需显式放行，否则 Vite 返回 Blocked request。
-    allowedHosts: true,
   },
 });
