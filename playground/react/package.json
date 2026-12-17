@@ -21,6 +21,6 @@
     "@types/react-dom": "^19.2.0",
     "@vdi/client": "workspace:*",
     "@vitejs/plugin-react": "^5.1.0",
-    "vite": "^7.3.2"
+    "vite": "catalog:"
   }
 }

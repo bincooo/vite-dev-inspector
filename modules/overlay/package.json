@@ -14,9 +14,9 @@
     "@vdi/runtime": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "vite": "^7.3.2",
-    "vitest": "^2.1.0",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
     "jsdom": "^24.0.0"
   }
 }

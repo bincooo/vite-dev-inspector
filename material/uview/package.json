@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@vdi/shared": "workspace:*",
-    "typescript": "5.9.3",
-    "tsup": "^8.5.1"
+    "typescript": "catalog:",
+    "tsup": "catalog:"
   }
 }

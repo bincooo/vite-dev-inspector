@@ -18,9 +18,9 @@
     "build": "tsup --config ../../../tsup.publish.config.ts"
   },
   "dependencies": {
-    "@vue/compiler-core": "^3.5.38",
-    "@vue/compiler-sfc": "^3.5.38",
-    "@vue/shared": "^3.5.38"
+    "@vue/compiler-core": "catalog:",
+    "@vue/compiler-sfc": "catalog:",
+    "@vue/shared": "catalog:"
   },
   "devDependencies": {
     "@vdi/client": "workspace:*",

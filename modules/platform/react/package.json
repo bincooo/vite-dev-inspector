@@ -20,20 +20,20 @@
   },
   "dependencies": {
     "@vdi/shared": "workspace:*",
-    "@vue/compiler-core": "^3.5.38",
-    "@vue/compiler-sfc": "^3.5.38",
-    "@vue/shared": "^3.5.38",
-    "magic-string": "^0.30.17"
+    "@vue/compiler-core": "catalog:",
+    "@vue/compiler-sfc": "catalog:",
+    "@vue/shared": "catalog:",
+    "magic-string": "catalog:"
   },
   "peerDependencies": {
     "typescript": ">=5.0.0",
     "vite": "^7.3.2"
   },
   "devDependencies": {
-    "@types/node": "^22.19.17",
+    "@types/node": "catalog:",
     "@vdi/client": "workspace:*",
     "@vdi/overlay": "workspace:*",
-    "tsup": "^8.5.1",
-    "typescript": "5.9.3"
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   }
 }

@@ -19,19 +19,19 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@vue/compiler-core": "^3.5.38",
-    "@vue/compiler-sfc": "^3.5.38",
-    "@vue/shared": "^3.5.38"
+    "@vue/compiler-core": "catalog:",
+    "@vue/compiler-sfc": "catalog:",
+    "@vue/shared": "catalog:"
   },
   "peerDependencies": {
     "vite": "^7.3.2"
   },
   "devDependencies": {
-    "@types/node": "^22.19.17",
+    "@types/node": "catalog:",
     "@vdi/client": "workspace:*",
     "@vdi/overlay": "workspace:*",
     "@vdi/shared": "workspace:*",
-    "tsup": "^8.5.1",
-    "typescript": "5.9.3"
+    "tsup": "catalog:",
+    "typescript": "catalog:"
   }
 }
