@@ -39,7 +39,7 @@ body {
   height: calc(100dvh - 36px);
   max-width: 94vw;
   background: var(--vdi-surface);
-  border-left: 1px solid var(--vdi-line);
+  border-left: 1px solid var(--vdi-hairline);
   transform: translateX(100%);
   transition: transform 0.18s ease-out;
 }
