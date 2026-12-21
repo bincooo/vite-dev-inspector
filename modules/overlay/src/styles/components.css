@@ -5,7 +5,7 @@
   right: auto;
   width: 400px;
   border-left: 0;
-  border-right: 1px solid var(--vdi-line);
+  border-right: 1px solid var(--vdi-hairline);
   transform: translateX(-100%);
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;

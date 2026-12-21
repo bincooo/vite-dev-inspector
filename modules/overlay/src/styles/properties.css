@@ -10,7 +10,7 @@
   flex-direction: column;
   background: var(--vdi-surface);
   border: 0;
-  border-left: 1px solid var(--vdi-line);
+  border-left: 1px solid var(--vdi-hairline);
   overflow: hidden;
   /* 遮罩穿透后由卡片自身接收指针事件。 */
   pointer-events: auto;
